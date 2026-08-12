@@ -1,0 +1,2 @@
+[console_scripts]
+science = scientistos.cli:app

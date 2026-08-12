@@ -1,0 +1,93 @@
+{
+  "properties": {
+    "code_digest": {
+      "title": "Code Digest",
+      "type": "string"
+    },
+    "command": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Command",
+      "type": "array"
+    },
+    "completed_at": {
+      "format": "date-time",
+      "title": "Completed At",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "environment_digest": {
+      "title": "Environment Digest",
+      "type": "string"
+    },
+    "exit_code": {
+      "title": "Exit Code",
+      "type": "integer"
+    },
+    "experiment_id": {
+      "title": "Experiment Id",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "input_digests": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Input Digests",
+      "type": "object"
+    },
+    "metadata": {
+      "additionalProperties": true,
+      "title": "Metadata",
+      "type": "object"
+    },
+    "output_digests": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Output Digests",
+      "type": "object"
+    },
+    "sandbox": {
+      "title": "Sandbox",
+      "type": "string"
+    },
+    "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+    },
+    "stderr_digest": {
+      "title": "Stderr Digest",
+      "type": "string"
+    },
+    "stdout_digest": {
+      "title": "Stdout Digest",
+      "type": "string"
+    }
+  },
+  "required": [
+    "experiment_id",
+    "command",
+    "code_digest",
+    "input_digests",
+    "environment_digest",
+    "started_at",
+    "completed_at",
+    "exit_code",
+    "stdout_digest",
+    "stderr_digest",
+    "output_digests",
+    "sandbox"
+  ],
+  "title": "RunManifest",
+  "type": "object"
+}

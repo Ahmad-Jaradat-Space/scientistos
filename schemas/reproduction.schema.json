@@ -1,0 +1,57 @@
+{
+  "properties": {
+    "comparator": {
+      "title": "Comparator",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "independent_environment": {
+      "title": "Independent Environment",
+      "type": "boolean"
+    },
+    "independent_implementation": {
+      "title": "Independent Implementation",
+      "type": "boolean"
+    },
+    "metadata": {
+      "additionalProperties": true,
+      "title": "Metadata",
+      "type": "object"
+    },
+    "original_result_id": {
+      "title": "Original Result Id",
+      "type": "string"
+    },
+    "passed": {
+      "title": "Passed",
+      "type": "boolean"
+    },
+    "reproduced_result_id": {
+      "title": "Reproduced Result Id",
+      "type": "string"
+    },
+    "tolerance": {
+      "title": "Tolerance",
+      "type": "string"
+    }
+  },
+  "required": [
+    "original_result_id",
+    "reproduced_result_id",
+    "independent_implementation",
+    "independent_environment",
+    "comparator",
+    "tolerance",
+    "passed"
+  ],
+  "title": "ReproductionRecord",
+  "type": "object"
+}

@@ -1,0 +1,31 @@
+project:
+  name: example-research
+  human_gates: true
+  network_in_experiments: false
+
+models:
+  scientist:
+    name: provider/model-a
+    family: family-a
+  auditor:
+    name: provider/model-b
+    family: family-b
+  require_distinct_families_for_critical_audits: true
+
+execution:
+  sandbox: docker
+  image: python:3.12-slim
+  timeout_seconds: 900
+  memory: 4g
+  cpus: 2
+
+claims:
+  abstract_minimum: E3
+  strong_conclusion_minimum: E3
+  causal_minimum: E4
+
+evaluation:
+  replicates: 3
+  retain_raw_outputs: true
+  report_cost: true
+  report_latency: true

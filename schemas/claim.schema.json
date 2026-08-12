@@ -1,0 +1,95 @@
+{
+  "$defs": {
+    "ClaimType": {
+      "enum": [
+        "descriptive",
+        "associational",
+        "causal",
+        "methodological",
+        "theoretical"
+      ],
+      "title": "ClaimType",
+      "type": "string"
+    },
+    "EvidenceLevel": {
+      "enum": [
+        "E0",
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5"
+      ],
+      "title": "EvidenceLevel",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "assumption_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Assumption Ids",
+      "type": "array"
+    },
+    "claim_type": {
+      "$ref": "#/$defs/ClaimType",
+      "default": "descriptive"
+    },
+    "confidence": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "evidence_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Evidence Ids",
+      "type": "array"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "level": {
+      "$ref": "#/$defs/EvidenceLevel",
+      "default": "E0"
+    },
+    "metadata": {
+      "additionalProperties": true,
+      "title": "Metadata",
+      "type": "object"
+    },
+    "qualifiers": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Qualifiers",
+      "type": "array"
+    },
+    "result_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Result Ids",
+      "type": "array"
+    },
+    "statement": {
+      "title": "Statement",
+      "type": "string"
+    }
+  },
+  "required": [
+    "statement",
+    "confidence"
+  ],
+  "title": "ClaimRecord",
+  "type": "object"
+}

@@ -1,0 +1,105 @@
+{
+  "$defs": {
+    "EvidenceVerification": {
+      "properties": {
+        "checked_by": {
+          "default": "unverified",
+          "title": "Checked By",
+          "type": "string"
+        },
+        "entailment": {
+          "default": false,
+          "title": "Entailment",
+          "type": "boolean"
+        },
+        "existence": {
+          "default": false,
+          "title": "Existence",
+          "type": "boolean"
+        },
+        "locator": {
+          "default": false,
+          "title": "Locator",
+          "type": "boolean"
+        },
+        "numerical_agreement": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Numerical Agreement"
+        },
+        "scope_match": {
+          "default": false,
+          "title": "Scope Match",
+          "type": "boolean"
+        }
+      },
+      "title": "EvidenceVerification",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "excerpt_hash": {
+      "title": "Excerpt Hash",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "locator": {
+      "title": "Locator",
+      "type": "string"
+    },
+    "metadata": {
+      "additionalProperties": true,
+      "title": "Metadata",
+      "type": "object"
+    },
+    "relevance": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Relevance",
+      "type": "number"
+    },
+    "source_id": {
+      "title": "Source Id",
+      "type": "string"
+    },
+    "summary": {
+      "title": "Summary",
+      "type": "string"
+    },
+    "support": {
+      "description": "-1 contradicts, +1 supports",
+      "maximum": 1,
+      "minimum": -1,
+      "title": "Support",
+      "type": "number"
+    },
+    "verification": {
+      "$ref": "#/$defs/EvidenceVerification"
+    }
+  },
+  "required": [
+    "source_id",
+    "locator",
+    "excerpt_hash",
+    "summary",
+    "relevance",
+    "support"
+  ],
+  "title": "EvidenceRecord",
+  "type": "object"
+}

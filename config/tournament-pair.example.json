@@ -1,0 +1,23 @@
+{
+  "benchmark": "autoresearchbench",
+  "capability": "literature_retrieval",
+  "workspace": "/absolute/path/to/audited/benchmark/workspace",
+  "baseline_name": "paperqa2",
+  "scientistos_command": ["bash", "run_scientistos.sh"],
+  "baseline_command": ["bash", "run_paperqa2.sh"],
+  "results_file": "results.json",
+  "artifacts_dir": "artifacts",
+  "data_snapshot": "sha256:REPLACE_WITH_FROZEN_DATASET_DIGEST",
+  "seed": 20260812,
+  "tool_access": ["scholarly_search", "full_text"],
+  "environment_allowlist": ["OPENAI_API_KEY", "SEMANTIC_SCHOLAR_API_KEY"],
+  "blind_adjudication": false,
+  "budget": {
+    "model": "same-foundation-model-for-both",
+    "max_tokens": 200000,
+    "max_cost_usd": 50.0,
+    "max_wall_seconds": 14400,
+    "max_tool_calls": 250,
+    "compute_description": "same CPU/GPU allocation"
+  }
+}
