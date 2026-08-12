@@ -59,9 +59,35 @@ Instructions are advisory. These are not.
 
 | Gate | Covers | Install |
 |---|---|---|
+| `PreToolUse` guard | blocks raw `sqlite3` against the graph | already wired |
+| `PostToolUse` log | records every skill and MCP tool use | already wired |
 | `Stop` hook | Claude Code sessions | already wired in `.claude/settings.json` |
 | `pre-commit` hook | every client, including Codex | `sh scripts/install-git-hooks.sh` |
 | CI | pull requests | `.github/workflows/ci.yml` |
+
+The guard exists because raw SQL bypasses the evidence-ladder contracts and the hash-chained
+provenance log. It blocks only `sqlite3` against a research graph, not the Python API and not the
+FTS corpus. `tests/test_hooks.py` pins exactly what it blocks and allows.
+
+The log answers "did it actually use the tools?" without reading a transcript:
+
+```bash
+tail .claude/research-tool-use.log
+2026-08-12T11:18:44+00:00 2f6b25e0 skill:research-graph
+2026-08-12T11:18:48+00:00 2f6b25e0 mcp:research_status
+```
+
+## Invoking a skill explicitly
+
+| Client | Form |
+|---|---|
+| Claude Code | `/research-graph`, or "use the research-graph skill to ..." |
+| Codex CLI | `$research-graph` |
+| ChatGPT app | type `@` and pick the skill |
+
+Naming the skill in a sentence is the most reliable form, and it works in both clients. In Claude
+Code's headless `-p` mode the `/name` prefix is not routed to the Skill tool, so prefer the
+sentence form when scripting.
 
 Both hooks run `science integrity` over every `*.db` in the project and block on a non-zero exit.
 The Stop hook honours `stop_hook_active`, so an unrepairable graph cannot trap a session in a loop.

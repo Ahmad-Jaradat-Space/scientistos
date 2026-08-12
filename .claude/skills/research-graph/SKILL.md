@@ -5,6 +5,9 @@ description: Drive a ScientistOS research graph (research.db) using the `science
 
 # Running the research graph
 
+Say in one short line that you are using the `research-graph` skill before you act, so the
+user can see which discipline you are working under.
+
 The graph is the scientific state. Chat is not. Anything you conclude should be traceable
 to nodes in `research.db`, or it does not count yet.
 

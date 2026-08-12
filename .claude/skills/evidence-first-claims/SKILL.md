@@ -5,6 +5,9 @@ description: Record sources, evidence, hypotheses, results and claims in a Scien
 
 # Evidence-first claims
 
+Say in one short line that you are using the `evidence-first-claims` skill before you act, so
+the user can see which discipline you are working under.
+
 A claim is only as strong as the lineage attached to it. The engine enforces this in code,
 so an unsupported claim raises `ValueError` rather than quietly passing.
 

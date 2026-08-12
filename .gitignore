@@ -10,3 +10,6 @@ htmlcov/
 .env
 runs/
 artifacts/
+
+# Agent tool-use audit log
+.claude/research-tool-use.log

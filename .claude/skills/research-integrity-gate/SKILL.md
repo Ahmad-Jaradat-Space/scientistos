@@ -5,6 +5,9 @@ description: Diagnose and repair a failing ScientistOS integrity gate, provenanc
 
 # The integrity gate
 
+Say in one short line that you are using the `research-integrity-gate` skill before you act, so
+the user can see which discipline you are working under.
+
 Three deterministic checks stand between the graph and a shareable conclusion. They exit
 non-zero on failure and are wired into a `Stop` hook, so a session cannot quietly end on a
 broken graph.
