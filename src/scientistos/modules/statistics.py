@@ -50,7 +50,11 @@ class AnalysisPlan:
 
     @property
     def preregistration_hash(self) -> str:
-        payload = json.dumps(self, default=lambda x: x.value if isinstance(x, StrEnum) else x.__dict__, sort_keys=True)
+        payload = json.dumps(
+            self,
+            default=lambda x: x.value if isinstance(x, StrEnum) else x.__dict__,
+            sort_keys=True,
+        )
         return hashlib.sha256(payload.encode()).hexdigest()
 
 
@@ -60,7 +64,9 @@ def validate_analysis_plan(plan: AnalysisPlan) -> tuple[str, ...]:
         issues.append("no primary statistical test is declared")
     family_size = len(plan.primary_tests) + len(plan.secondary_tests)
     if family_size > 1 and plan.multiplicity == MultiplicityControl.NONE:
-        issues.append("multiple inferential tests are declared without multiplicity control or holdout confirmation")
+        issues.append(
+            "multiple inferential tests are declared without multiplicity control or holdout confirmation"
+        )
     if plan.missing_data_strategy.strip().lower() in {"", "declare"}:
         issues.append("missing-data strategy is not operationally specified")
     if not plan.sensitivity_analyses:
@@ -147,8 +153,11 @@ def hedges_g(a: Iterable[float], b: Iterable[float]) -> float:
     return d * correction
 
 
-def mean_difference_ci(a: Iterable[float], b: Iterable[float], confidence: float = 0.95) -> tuple[float, float, float]:
+def mean_difference_ci(
+    a: Iterable[float], b: Iterable[float], confidence: float = 0.95
+) -> tuple[float, float, float]:
     import scipy.stats as st
+
     aa, bb = list(a), list(b)
     if len(aa) < 2 or len(bb) < 2:
         raise ValueError("requires at least two observations per group")
@@ -163,8 +172,11 @@ def mean_difference_ci(a: Iterable[float], b: Iterable[float], confidence: float
     return delta, delta - q * se, delta + q * se
 
 
-def inverse_variance_meta_analysis(effects: Iterable[float], standard_errors: Iterable[float], *, random_effects: bool = True) -> dict[str, float]:
+def inverse_variance_meta_analysis(
+    effects: Iterable[float], standard_errors: Iterable[float], *, random_effects: bool = True
+) -> dict[str, float]:
     import numpy as np
+
     eff = np.asarray(list(effects), dtype=float)
     se = np.asarray(list(standard_errors), dtype=float)
     if len(eff) < 2 or len(eff) != len(se) or np.any(se <= 0):
@@ -186,12 +198,30 @@ def power_two_sample_t(effect_size: float, n_per_group: int, alpha: float = 0.05
     if n_per_group < 2 or alpha <= 0 or alpha >= 1:
         raise ValueError("invalid power inputs")
     from statsmodels.stats.power import TTestIndPower
-    return float(TTestIndPower().power(effect_size=abs(effect_size), nobs1=n_per_group, alpha=alpha, ratio=1.0, alternative="two-sided"))
+
+    return float(
+        TTestIndPower().power(
+            effect_size=abs(effect_size),
+            nobs1=n_per_group,
+            alpha=alpha,
+            ratio=1.0,
+            alternative="two-sided",
+        )
+    )
 
 
-def required_n_two_sample_t(effect_size: float, target_power: float = 0.8, alpha: float = 0.05) -> int:
+def required_n_two_sample_t(
+    effect_size: float, target_power: float = 0.8, alpha: float = 0.05
+) -> int:
     if effect_size == 0 or not 0 < target_power < 1:
         raise ValueError("effect_size must be nonzero and power in (0,1)")
     from statsmodels.stats.power import TTestIndPower
-    n = TTestIndPower().solve_power(effect_size=abs(effect_size), power=target_power, alpha=alpha, ratio=1.0, alternative="two-sided")
+
+    n = TTestIndPower().solve_power(
+        effect_size=abs(effect_size),
+        power=target_power,
+        alpha=alpha,
+        ratio=1.0,
+        alternative="two-sided",
+    )
     return int(math.ceil(float(n)))

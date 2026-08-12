@@ -75,7 +75,13 @@ class EvidenceFirstWorkflow:
                 open_access_url=work.open_access_url,
                 provider=work.provider,
                 provider_id=work.provider_id,
-                retraction_status=("retracted" if work.retracted else "not_retracted" if work.retracted is False else "unknown"),
+                retraction_status=(
+                    "retracted"
+                    if work.retracted
+                    else "not_retracted"
+                    if work.retracted is False
+                    else "unknown"
+                ),
                 metadata={"upstream": work.metadata},
             )
             self.engine.add_source(source)
@@ -149,7 +155,13 @@ class EvidenceFirstWorkflow:
                 excerpt=candidate.passage.text,
                 summary=decision.rationale,
                 relevance=max(0.0, min(1.0, decision.relevance)),
-                support=(1.0 if decision.label.value == "supports" else -1.0 if decision.label.value == "contradicts" else 0.0),
+                support=(
+                    1.0
+                    if decision.label.value == "supports"
+                    else -1.0
+                    if decision.label.value == "contradicts"
+                    else 0.0
+                ),
                 verification=verification,
             )
             records.append(record)
@@ -180,9 +192,14 @@ class EvidenceFirstWorkflow:
                 excerpt=candidate.passage.text,
                 summary=decision.rationale,
                 relevance=decision.relevance,
-                support=(1.0 if decision.label.value == "supports" else -1.0 if decision.label.value == "contradicts" else 0.0),
+                support=(
+                    1.0
+                    if decision.label.value == "supports"
+                    else -1.0
+                    if decision.label.value == "contradicts"
+                    else 0.0
+                ),
                 verification=verification,
             )
             out.append((record, result))
         return out
-

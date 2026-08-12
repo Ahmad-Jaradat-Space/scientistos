@@ -42,7 +42,9 @@ class SandboxBenchmarkRunner:
         result = self.sandbox.run(command, Path(workspace), timeout_seconds=timeout_seconds)
         elapsed = time.perf_counter() - start
         if result.exit_code != 0:
-            raise RuntimeError(f"benchmark command failed with exit code {result.exit_code}: {result.stderr[-500:]}")
+            raise RuntimeError(
+                f"benchmark command failed with exit code {result.exit_code}: {result.stderr[-500:]}"
+            )
         lines = [line.strip() for line in result.stdout.splitlines() if line.strip()]
         if not lines:
             raise ValueError("benchmark emitted no stdout score payload")
@@ -63,7 +65,9 @@ class SandboxBenchmarkRunner:
             replicate=config.replicate,
             cost_usd=(float(payload["cost_usd"]) if payload.get("cost_usd") is not None else None),
             wall_seconds=elapsed,
-            task_count=(int(payload["task_count"]) if payload.get("task_count") is not None else None),
+            task_count=(
+                int(payload["task_count"]) if payload.get("task_count") is not None else None
+            ),
             metadata=dict(payload.get("metadata") or {}),
         )
         return BenchmarkExecution(

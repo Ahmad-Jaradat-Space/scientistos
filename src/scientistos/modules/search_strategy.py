@@ -44,9 +44,13 @@ def default_search_plan(question: str, *, facets: Iterable[str] = ()) -> SearchP
     # These are deliberately generic recall-oriented query perturbations, not claims of completeness.
     qs.extend(
         [
-            SearchQuery(f"{cleaned} systematic review", "secondary evidence / terminology expansion", 0),
+            SearchQuery(
+                f"{cleaned} systematic review", "secondary evidence / terminology expansion", 0
+            ),
             SearchQuery(f"{cleaned} benchmark comparison", "state-of-the-art comparison", 0),
-            SearchQuery(f"{cleaned} limitations failure modes", "contradictory and negative evidence", 0),
+            SearchQuery(
+                f"{cleaned} limitations failure modes", "contradictory and negative evidence", 0
+            ),
         ]
     )
     # stable dedupe
@@ -57,7 +61,9 @@ def default_search_plan(question: str, *, facets: Iterable[str] = ()) -> SearchP
         if k not in seen:
             seen.add(k)
             unique.append(q)
-    return SearchPlan(research_question=cleaned, queries=tuple(unique), expected_facets=tuple(facets))
+    return SearchPlan(
+        research_question=cleaned, queries=tuple(unique), expected_facets=tuple(facets)
+    )
 
 
 async def execute_search_plan(
@@ -70,7 +76,9 @@ async def execute_search_plan(
     if not backends:
         raise ValueError("at least one literature backend is required")
 
-    async def one(backend: LiteratureBackend, q: SearchQuery) -> tuple[str, SearchQuery, list[Work]]:
+    async def one(
+        backend: LiteratureBackend, q: SearchQuery
+    ) -> tuple[str, SearchQuery, list[Work]]:
         name = backend.__class__.__name__
         try:
             return name, q, await backend.search(q.query, limit=per_query_limit)
@@ -102,10 +110,14 @@ async def execute_search_plan(
     provider_success = successful_provider_pairs / max(1, len(tasks))
     provider_diversity = min(1.0, len(providers) / 3.0)
     # This is a coverage PROXY, not corpus recall. Naming matters because true recall needs a gold set.
-    coverage = max(0.0, min(0.95, 0.5 * query_success + 0.3 * provider_success + 0.2 * provider_diversity))
+    coverage = max(
+        0.0, min(0.95, 0.5 * query_success + 0.3 * provider_success + 0.2 * provider_diversity)
+    )
     warnings: list[str] = []
     if coverage < 0.7:
-        warnings.append("search coverage proxy is below 0.70; do not make a strong novelty/completeness claim")
+        warnings.append(
+            "search coverage proxy is below 0.70; do not make a strong novelty/completeness claim"
+        )
     if len(providers) < 2:
         warnings.append("single-provider search is vulnerable to indexing blind spots")
     return SearchRunReport(
@@ -120,7 +132,10 @@ async def execute_search_plan(
 
 
 def _richness(work: Work) -> int:
-    return sum(bool(x) for x in (work.abstract, work.doi, work.url, work.authors, work.venue, work.open_access_url))
+    return sum(
+        bool(x)
+        for x in (work.abstract, work.doi, work.url, work.authors, work.venue, work.open_access_url)
+    )
 
 
 def _work_priority(work: Work) -> tuple[int, int, int]:

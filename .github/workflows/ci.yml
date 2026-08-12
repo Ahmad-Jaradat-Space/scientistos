@@ -17,5 +17,6 @@ jobs:
       # actually run in CI instead of silently skipping.
       - run: pip install -e '.[dev,office,multimodal]'
       - run: ruff check src tests
+      - run: ruff format --check src tests
       - run: python -m compileall -q src
       - run: pytest --cov=scientistos --cov-report=term-missing

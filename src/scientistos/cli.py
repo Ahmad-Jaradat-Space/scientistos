@@ -33,7 +33,9 @@ console = Console()
 
 
 @app.command()
-def init(question: str, db: Path = typer.Option(Path("research.db"), help="SQLite research graph")) -> None:
+def init(
+    question: str, db: Path = typer.Option(Path("research.db"), help="SQLite research graph")
+) -> None:
     engine = ResearchEngine(db)
     rq = engine.start(question)
     console.print(f"Created [bold]{rq.id}[/bold]: {rq.question}")
@@ -113,7 +115,9 @@ def falsification_plan() -> None:
 
 
 @app.command("query-plan")
-def query_plan(question: str, facet: list[str] = typer.Option(None, "--facet", help="Additional search facet")) -> None:
+def query_plan(
+    question: str, facet: list[str] = typer.Option(None, "--facet", help="Additional search facet")
+) -> None:
     plan = default_search_plan(question, facets=facet or [])
     table = Table("Depth", "Purpose", "Query")
     for q in plan.queries:
@@ -171,7 +175,7 @@ def lit_ingest(
         )
         created = sum(1 for x in ingested if x.newly_created)
         console.print(
-            f"Ingested {created} new sources ({len(ingested)-created} already present); "
+            f"Ingested {created} new sources ({len(ingested) - created} already present); "
             f"coverage proxy={report.search_coverage:.2f}"
         )
 
@@ -223,14 +227,18 @@ def evidence_prefilter(
             d.label.value,
         )
     console.print(table)
-    console.print("[dim]This pre-filter cannot promote a claim to verified support; use an independent semantic verifier.[/dim]")
+    console.print(
+        "[dim]This pre-filter cannot promote a claim to verified support; use an independent semantic verifier.[/dim]"
+    )
 
 
 @app.command("replay-package")
 def replay_package(
     run_id: str,
     output: Path,
-    include: list[str] = typer.Option(..., "--include", help="Relative file to include; repeat for multiple files"),
+    include: list[str] = typer.Option(
+        ..., "--include", help="Relative file to include; repeat for multiple files"
+    ),
     workspace: Path = typer.Option(Path(".")),
     db: Path = typer.Option(Path("research.db")),
 ) -> None:
@@ -257,12 +265,16 @@ def verify_replay(path: Path) -> None:
     console.print("[green]PASS[/green] replay package digests verified")
 
 
-
 @app.command("capabilities")
 def capabilities() -> None:
     table = Table("Capability", "Baselines to beat", "Benchmarks", "Release gate")
     for target in TARGETS:
-        table.add_row(target.capability, ", ".join(target.baselines), ", ".join(target.benchmarks), target.release_gate)
+        table.add_row(
+            target.capability,
+            ", ".join(target.baselines),
+            ", ".join(target.benchmarks),
+            target.release_gate,
+        )
     console.print(table)
 
 
@@ -282,7 +294,6 @@ def benchmarks() -> None:
     console.print(table)
 
 
-
 @app.command("benchmark-adapters")
 def benchmark_adapters() -> None:
     table = Table("Benchmark", "Capability", "Expected score artifact")
@@ -294,7 +305,21 @@ def benchmark_adapters() -> None:
 @app.command("benchmark-record")
 def benchmark_record(record: Path) -> None:
     r = load_external_record(record)
-    console.print_json(json.dumps({"capability": r.capability, "benchmark": r.benchmark, "model": r.model, "scaffold": r.scaffold, "scores": r.scores, "matched_budget": r.matched_budget, "raw_artifacts_retained": r.raw_artifacts_retained, "blind_adjudication": r.blind_adjudication, "comparison_fingerprint": r.comparison_fingerprint}))
+    console.print_json(
+        json.dumps(
+            {
+                "capability": r.capability,
+                "benchmark": r.benchmark,
+                "model": r.model,
+                "scaffold": r.scaffold,
+                "scores": r.scores,
+                "matched_budget": r.matched_budget,
+                "raw_artifacts_retained": r.raw_artifacts_retained,
+                "blind_adjudication": r.blind_adjudication,
+                "comparison_fingerprint": r.comparison_fingerprint,
+            }
+        )
+    )
 
 
 @app.command("benchmark-pair")
@@ -302,62 +327,112 @@ def benchmark_pair(
     scientistos_manifest: Path,
     baseline_manifest: Path,
     output_dir: Path = typer.Option(Path("benchmark-records")),
-    blind_adjudication: bool = typer.Option(False, help="Set only when subjective outputs were evaluated blind"),
+    blind_adjudication: bool = typer.Option(
+        False, help="Set only when subjective outputs were evaluated blind"
+    ),
 ) -> None:
     """Convert two strictly matched benchmark manifests into immutable victory-ledger records."""
-    a=load_benchmark_manifest(scientistos_manifest); b=load_benchmark_manifest(baseline_manifest)
-    ta,cb=paired_records_from_manifests(a,b,blind_adjudication=blind_adjudication)
-    output_dir.mkdir(parents=True,exist_ok=True)
-    for record in (ta,cb):
-        path=output_dir/f"{record.benchmark}-{record.scaffold}-seed{a.seed}.json"
-        path.write_text(json.dumps({
-            "capability":record.capability,"benchmark":record.benchmark,"model":record.model,"scaffold":record.scaffold,
-            "scores":list(record.scores),"matched_budget":record.matched_budget,"raw_artifacts_retained":record.raw_artifacts_retained,
-            "blind_adjudication":record.blind_adjudication,"comparison_fingerprint":record.comparison_fingerprint,
-        },sort_keys=True,indent=2),encoding="utf-8")
+    a = load_benchmark_manifest(scientistos_manifest)
+    b = load_benchmark_manifest(baseline_manifest)
+    ta, cb = paired_records_from_manifests(a, b, blind_adjudication=blind_adjudication)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    for record in (ta, cb):
+        path = output_dir / f"{record.benchmark}-{record.scaffold}-seed{a.seed}.json"
+        path.write_text(
+            json.dumps(
+                {
+                    "capability": record.capability,
+                    "benchmark": record.benchmark,
+                    "model": record.model,
+                    "scaffold": record.scaffold,
+                    "scores": list(record.scores),
+                    "matched_budget": record.matched_budget,
+                    "raw_artifacts_retained": record.raw_artifacts_retained,
+                    "blind_adjudication": record.blind_adjudication,
+                    "comparison_fingerprint": record.comparison_fingerprint,
+                },
+                sort_keys=True,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
         console.print(f"Wrote [bold]{path}[/bold]")
 
 
-
-
 @app.command("engineering-status")
-def engineering_status_command(strict: bool = typer.Option(False, help="Exit non-zero if any known specialist engineering gate is incomplete")) -> None:
+def engineering_status_command(
+    strict: bool = typer.Option(
+        False, help="Exit non-zero if any known specialist engineering gate is incomplete"
+    ),
+) -> None:
     """Show the nine specialist engineering gates separately from external victory evidence."""
-    cells=engineering_status()
-    table=Table("Capability","Engineering state","Known blockers")
+    cells = engineering_status()
+    table = Table("Capability", "Engineering state", "Known blockers")
     for cell in cells:
-        table.add_row(cell.capability,"READY" if cell.ready else "BLOCKED","; ".join(cell.blockers) or "none")
+        table.add_row(
+            cell.capability,
+            "READY" if cell.ready else "BLOCKED",
+            "; ".join(cell.blockers) or "none",
+        )
     console.print(table)
-    ready=all(c.ready for c in cells)
-    console.print("[green]NO KNOWN ENGINEERING BLOCKERS[/green]" if ready else "[red]ENGINEERING BLOCKERS REMAIN[/red]")
+    ready = all(c.ready for c in cells)
+    console.print(
+        "[green]NO KNOWN ENGINEERING BLOCKERS[/green]"
+        if ready
+        else "[red]ENGINEERING BLOCKERS REMAIN[/red]"
+    )
     if strict and not ready:
         raise typer.Exit(3)
 
+
 @app.command("victory-status")
 def victory_status(
-    record: list[Path] = typer.Option([], "--record", help="External benchmark record JSON; repeat for multiple records"),
-    records_dir: Path | None = typer.Option(None, help="Directory containing external benchmark record JSON files"),
-    strict: bool = typer.Option(False, help="Exit non-zero until the full nine-capability mission is complete"),
+    record: list[Path] = typer.Option(
+        [], "--record", help="External benchmark record JSON; repeat for multiple records"
+    ),
+    records_dir: Path | None = typer.Option(
+        None, help="Directory containing external benchmark record JSON files"
+    ),
+    strict: bool = typer.Option(
+        False, help="Exit non-zero until the full nine-capability mission is complete"
+    ),
 ) -> None:
     """Show the exact nine-cell mission ledger. No external evidence means no green claim."""
-    paths=list(record)
+    paths = list(record)
     if records_dir is not None:
         if not records_dir.exists():
             raise typer.BadParameter(f"records directory does not exist: {records_dir}")
         paths.extend(sorted(records_dir.glob("*.json")))
-    rows=[]
+    rows = []
     for path in paths:
         rows.append(load_external_record(path))
-    cells=mission_status(engineering=ENGINEERING_READY,records=rows)
-    table=Table("Capability","Target baseline","State","Evidence","Blockers")
+    cells = mission_status(engineering=ENGINEERING_READY, records=rows)
+    table = Table("Capability", "Target baseline", "State", "Evidence", "Blockers")
     for cell in cells:
-        evidence=", ".join(f"{x.benchmark}: Δ={x.mean_delta:.4g}, CI95=[{x.ci95[0]:.4g},{x.ci95[1]:.4g}]" for x in cell.comparisons) or "none"
-        table.add_row(cell.criterion.capability,cell.criterion.baseline,cell.state.value,evidence,"; ".join(cell.blockers))
+        evidence = (
+            ", ".join(
+                f"{x.benchmark}: Δ={x.mean_delta:.4g}, CI95=[{x.ci95[0]:.4g},{x.ci95[1]:.4g}]"
+                for x in cell.comparisons
+            )
+            or "none"
+        )
+        table.add_row(
+            cell.criterion.capability,
+            cell.criterion.baseline,
+            cell.state.value,
+            evidence,
+            "; ".join(cell.blockers),
+        )
     console.print(table)
-    complete=mission_complete(cells)
-    console.print("[green]MISSION COMPLETE[/green]" if complete else "[yellow]MISSION INCOMPLETE[/yellow] external superiority/parity evidence is still missing for one or more rows")
+    complete = mission_complete(cells)
+    console.print(
+        "[green]MISSION COMPLETE[/green]"
+        if complete
+        else "[yellow]MISSION INCOMPLETE[/yellow] external superiority/parity evidence is still missing for one or more rows"
+    )
     if strict and not complete:
         raise typer.Exit(2)
+
 
 def _backends(provider: str):
     normalized = provider.strip().lower()

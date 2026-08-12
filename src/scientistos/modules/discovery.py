@@ -32,7 +32,13 @@ class CriterionScore:
     @property
     def composite(self) -> float:
         # Geometric mean punishes a single catastrophic weakness. Risk is a penalty, not a reward.
-        positives = [self.plausibility, self.novelty, self.testability, self.falsifiability, self.evidence_grounding]
+        positives = [
+            self.plausibility,
+            self.novelty,
+            self.testability,
+            self.falsifiability,
+            self.evidence_grounding,
+        ]
         geo = math.prod(max(1e-6, x) for x in positives) ** (1 / len(positives))
         return max(0.0, geo * (1.0 - 0.5 * self.risk))
 
@@ -69,7 +75,9 @@ def rank_hypotheses(
 ) -> DiscoveryRound:
     scored = [(c, evaluator.score(c)) for c in candidates]
     ordered = sorted(scored, key=lambda x: x[1].composite, reverse=True)
-    entries = tuple(TournamentEntry(candidate=c, score=s, rank=i + 1) for i, (c, s) in enumerate(ordered))
+    entries = tuple(
+        TournamentEntry(candidate=c, score=s, rank=i + 1) for i, (c, s) in enumerate(ordered)
+    )
     return DiscoveryRound(round_index=round_index, entries=entries, evaluator_name=evaluator_name)
 
 

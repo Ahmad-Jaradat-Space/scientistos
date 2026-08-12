@@ -27,6 +27,10 @@ class Preregistration:
 def write_preregistration(path: str | Path, prereg: Preregistration) -> Path:
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
-    payload = {**asdict(prereg), "digest": prereg.digest, "schema": "scientistos-preregistration/0.2"}
+    payload = {
+        **asdict(prereg),
+        "digest": prereg.digest,
+        "schema": "scientistos-preregistration/0.2",
+    }
     p.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
     return p

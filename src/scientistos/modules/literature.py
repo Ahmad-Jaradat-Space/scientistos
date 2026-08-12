@@ -68,7 +68,11 @@ class SemanticScholarBackend:
         async with httpx.AsyncClient(timeout=self.timeout) as client:
             response = await client.get(
                 self.endpoint,
-                params={"query": query.replace("-", " "), "limit": min(limit, 100), "fields": fields},
+                params={
+                    "query": query.replace("-", " "),
+                    "limit": min(limit, 100),
+                    "fields": fields,
+                },
                 headers=headers,
             )
             response.raise_for_status()
@@ -136,7 +140,9 @@ class CrossrefBackend:
         }
         if self.mailto:
             params["mailto"] = self.mailto
-        headers = {"User-Agent": f"ScientistOS/0.2 ({self.mailto})" if self.mailto else "ScientistOS/0.2"}
+        headers = {
+            "User-Agent": f"ScientistOS/0.2 ({self.mailto})" if self.mailto else "ScientistOS/0.2"
+        }
         async with httpx.AsyncClient(timeout=self.timeout, headers=headers) as client:
             response = await client.get(self.endpoint, params=params)
             response.raise_for_status()
@@ -172,7 +178,11 @@ class CrossrefBackend:
                     publication_date=publication_date,
                     retracted=retracted,
                     provider="crossref",
-                    metadata={"type": item.get("type"), "relation": relation, "update_to": update_to},
+                    metadata={
+                        "type": item.get("type"),
+                        "relation": relation,
+                        "update_to": update_to,
+                    },
                 )
             )
         return works
@@ -181,7 +191,9 @@ class CrossrefBackend:
 class OpenAlexBackend:
     endpoint = "https://api.openalex.org/works"
 
-    def __init__(self, *, api_key: str | None = None, mailto: str | None = None, timeout: float = 30.0):
+    def __init__(
+        self, *, api_key: str | None = None, mailto: str | None = None, timeout: float = 30.0
+    ):
         self.api_key = api_key or os.getenv("OPENALEX_API_KEY")
         self.mailto = mailto or os.getenv("OPENALEX_MAILTO") or os.getenv("CROSSREF_MAILTO")
         self.timeout = timeout
@@ -281,7 +293,10 @@ def _decode_openalex_abstract(index: object) -> str | None:
 
 
 def _richness(work: Work) -> int:
-    return sum(bool(x) for x in (work.abstract, work.doi, work.url, work.authors, work.venue, work.open_access_url))
+    return sum(
+        bool(x)
+        for x in (work.abstract, work.doi, work.url, work.authors, work.venue, work.open_access_url)
+    )
 
 
 def _priority(work: Work) -> tuple[int, int, int]:
@@ -303,7 +318,9 @@ class SemanticScholarCitationBackend:
     async def citations(self, work: Work, limit: int = 20) -> list[Work]:
         return await self._neighbors(work, "citations", "citingPaper", limit)
 
-    async def _neighbors(self, work: Work, endpoint: str, nested_key: str, limit: int) -> list[Work]:
+    async def _neighbors(
+        self, work: Work, endpoint: str, nested_key: str, limit: int
+    ) -> list[Work]:
         paper_id = self._paper_id(work)
         if not paper_id:
             return []
@@ -356,7 +373,9 @@ def _work_from_s2_item(item: dict[str, object]) -> Work:
         doi=normalize_doi(external.get("DOI") if isinstance(external, dict) else None),
         url=str(item.get("url")) if item.get("url") else None,
         authors=tuple(author_names),
-        citation_count=int(item["citationCount"]) if isinstance(item.get("citationCount"), int) else None,
+        citation_count=int(item["citationCount"])
+        if isinstance(item.get("citationCount"), int)
+        else None,
         venue=str(item.get("venue")) if item.get("venue") else None,
         publication_date=str(item.get("publicationDate")) if item.get("publicationDate") else None,
         open_access_url=str(oa.get("url")) if oa.get("url") else None,
@@ -409,7 +428,9 @@ class CachedLiteratureBackend:
                 ).fetchone()
             if row:
                 payload = json.loads(row[0])
-                return [Work(**{**item, "authors": tuple(item.get("authors", ()))}) for item in payload]
+                return [
+                    Work(**{**item, "authors": tuple(item.get("authors", ()))}) for item in payload
+                ]
         works = await self.backend.search(query, limit=limit)
         payload = [dataclasses.asdict(w) for w in works]
         with sqlite3.connect(self.cache_path) as conn:

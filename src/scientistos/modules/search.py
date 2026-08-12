@@ -56,7 +56,9 @@ class EloItem:
     comparisons: int = 0
 
 
-def elo_update(a: EloItem, b: EloItem, outcome_a: float, k: float = 24.0) -> tuple[EloItem, EloItem]:
+def elo_update(
+    a: EloItem, b: EloItem, outcome_a: float, k: float = 24.0
+) -> tuple[EloItem, EloItem]:
     if not 0.0 <= outcome_a <= 1.0:
         raise ValueError("outcome_a must be 0, 0.5, or 1-like within [0,1]")
     expected_a = 1.0 / (1.0 + 10 ** ((b.rating - a.rating) / 400.0))

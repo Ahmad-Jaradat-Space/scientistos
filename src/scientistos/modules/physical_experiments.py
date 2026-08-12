@@ -98,8 +98,13 @@ def validate_physical_execution(
     if not plan.safety_constraints:
         issues.append("physical experiment has no explicit safety constraints")
     if plan.risk_class == PhysicalRiskClass.HAZARDOUS_OR_REGULATED:
-        issues.append("hazardous or regulated actuation is outside ScientistOS core execution scope")
-    if any(a.operation.strip().lower() not in {"observe", "inspect", "measure", "read"} for a in plan.actions):
+        issues.append(
+            "hazardous or regulated actuation is outside ScientistOS core execution scope"
+        )
+    if any(
+        a.operation.strip().lower() not in {"observe", "inspect", "measure", "read"}
+        for a in plan.actions
+    ):
         if authorization is None:
             issues.append("actuation requires explicit external human authorization")
         elif authorization.plan_digest != plan.digest:

@@ -25,7 +25,6 @@ BENCHMARKS: dict[str, dict[str, str]] = {
         "purpose": "expert-grounded real-world life-science research reasoning",
         "upstream": "OpenAI LifeSciBench (2026)",
     },
-
     "astabench": {
         "purpose": "holistic scientific-agent evaluation across literature, code, data, and discovery",
         "upstream": "allenai/asta-bench",
@@ -96,19 +95,50 @@ BENCHMARKS: dict[str, dict[str, str]] = {
     },
 }
 
-BENCHMARKS.update({
-    "praib": {"purpose":"behavioral specificity and atomic-weakness detection in AI peer review","upstream":"PRAIB (arXiv:2605.29815)"},
-    "sciagentgym": {"purpose":"multi-step scientific tool use over 1,780 domain tools","upstream":"SciAgentGym/SciAgentBench (2026)"},
-    "genebench_pro": {"purpose":"research-level judgment-heavy computational biology analysis","upstream":"OpenAI GeneBench-Pro (2026)"},
-    "innovatorbench": {"purpose":"long-horizon innovative LLM research with runnable artifacts","upstream":"InnovatorBench (arXiv:2510.27598)"},
-})
+BENCHMARKS.update(
+    {
+        "praib": {
+            "purpose": "behavioral specificity and atomic-weakness detection in AI peer review",
+            "upstream": "PRAIB (arXiv:2605.29815)",
+        },
+        "sciagentgym": {
+            "purpose": "multi-step scientific tool use over 1,780 domain tools",
+            "upstream": "SciAgentGym/SciAgentBench (2026)",
+        },
+        "genebench_pro": {
+            "purpose": "research-level judgment-heavy computational biology analysis",
+            "upstream": "OpenAI GeneBench-Pro (2026)",
+        },
+        "innovatorbench": {
+            "purpose": "long-horizon innovative LLM research with runnable artifacts",
+            "upstream": "InnovatorBench (arXiv:2510.27598)",
+        },
+    }
+)
 
 # v0.5 victory-ledger aliases/subsuites. These names make each mission row explicit rather than
 # overloading a broad benchmark name with hidden task selection.
-BENCHMARKS.update({
-    "astabench_literature": {"purpose":"AstaBench literature-search/retrieval subset", "upstream":"allenai/asta-bench"},
-    "astabench_analysis": {"purpose":"AstaBench statistical/data-analysis subset", "upstream":"allenai/asta-bench"},
-    "seeded_statistics": {"purpose":"ScientistOS frozen seeded statistical-defect suite with expert-script gold outputs", "upstream":"ScientistOS held-out evaluation"},
-    "seeded_causal": {"purpose":"ScientistOS frozen confounding/selection/measurement-error causal stress suite", "upstream":"ScientistOS held-out evaluation"},
-    "fepbench": {"purpose":"scientific figure semantic/text/relation precision", "upstream":"FEPBench (2026)"},
-})
+BENCHMARKS.update(
+    {
+        "astabench_literature": {
+            "purpose": "AstaBench literature-search/retrieval subset",
+            "upstream": "allenai/asta-bench",
+        },
+        "astabench_analysis": {
+            "purpose": "AstaBench statistical/data-analysis subset",
+            "upstream": "allenai/asta-bench",
+        },
+        "seeded_statistics": {
+            "purpose": "ScientistOS frozen seeded statistical-defect suite with expert-script gold outputs",
+            "upstream": "ScientistOS held-out evaluation",
+        },
+        "seeded_causal": {
+            "purpose": "ScientistOS frozen confounding/selection/measurement-error causal stress suite",
+            "upstream": "ScientistOS held-out evaluation",
+        },
+        "fepbench": {
+            "purpose": "scientific figure semantic/text/relation precision",
+            "upstream": "FEPBench (2026)",
+        },
+    }
+)

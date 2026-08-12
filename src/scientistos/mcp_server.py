@@ -36,7 +36,11 @@ PROTOCOL_VERSION = "2025-06-18"
 SERVER_INFO = {"name": "scientistos", "version": "0.6.0"}
 
 DB = {"type": "string", "description": "Path to the research graph", "default": "research.db"}
-CORPUS = {"type": "string", "description": "Path to the local corpus", "default": "research.corpus.db"}
+CORPUS = {
+    "type": "string",
+    "description": "Path to the local corpus",
+    "default": "research.corpus.db",
+}
 
 
 def _engine(args: dict[str, Any]) -> ResearchEngine:
@@ -266,15 +270,27 @@ TOOLS: list[dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "source_id": {"type": "string"},
-                "locator": {"type": "string", "description": "Exact position, e.g. 'section 4.2, p. 11'"},
+                "locator": {
+                    "type": "string",
+                    "description": "Exact position, e.g. 'section 4.2, p. 11'",
+                },
                 "excerpt": {"type": "string", "description": "Verbatim text you actually read"},
                 "summary": {"type": "string"},
                 "relevance": {"type": "number", "minimum": 0, "maximum": 1},
                 "support": {"type": "number", "minimum": -1, "maximum": 1},
                 "existence": {"type": "boolean", "description": "The source really exists"},
-                "locator_verified": {"type": "boolean", "description": "The passage is at that locator"},
-                "entailment": {"type": "boolean", "description": "The passage really entails the summary"},
-                "scope_match": {"type": "boolean", "description": "The scope matches the intended use"},
+                "locator_verified": {
+                    "type": "boolean",
+                    "description": "The passage is at that locator",
+                },
+                "entailment": {
+                    "type": "boolean",
+                    "description": "The passage really entails the summary",
+                },
+                "scope_match": {
+                    "type": "boolean",
+                    "description": "The scope matches the intended use",
+                },
                 "checked_by": {"type": "string"},
                 "db": DB,
             },

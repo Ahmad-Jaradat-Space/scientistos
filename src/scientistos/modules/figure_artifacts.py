@@ -52,7 +52,9 @@ def audit_svg_security(path: str | Path) -> SVGSecurityAudit:
     issues: list[str] = []
     if re.search(r"<\s*script\b", text, re.I):
         issues.append("SVG contains a script element")
-    if re.search(r"(?:href|xlink:href)\s*=\s*[\"'](?:https?:|javascript:|data:text/html)", text, re.I):
+    if re.search(
+        r"(?:href|xlink:href)\s*=\s*[\"'](?:https?:|javascript:|data:text/html)", text, re.I
+    ):
         issues.append("SVG contains an active/external href")
     if re.search(r"<\s*foreignObject\b", text, re.I):
         issues.append("SVG contains foreignObject content")

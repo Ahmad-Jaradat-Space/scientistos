@@ -15,4 +15,6 @@ class ExecutionResult:
 
 
 class Sandbox(Protocol):
-    def run(self, command: list[str], workspace: Path, timeout_seconds: int = 900) -> ExecutionResult: ...
+    def run(
+        self, command: list[str], workspace: Path, timeout_seconds: int = 900
+    ) -> ExecutionResult: ...

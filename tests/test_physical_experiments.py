@@ -29,13 +29,19 @@ def _plan() -> PhysicalExperimentPlan:
 
 def test_actuation_requires_matching_authorization():
     plan = _plan()
-    assert "actuation requires explicit external human authorization" in validate_physical_execution(plan, None)
+    assert (
+        "actuation requires explicit external human authorization"
+        in validate_physical_execution(plan, None)
+    )
     bad = PhysicalExecutionAuthorization(
         plan_digest="wrong",
         approved_by="operator",
         approved_action_ids=("a1",),
     )
-    assert "authorization does not match frozen physical experiment plan" in validate_physical_execution(plan, bad)
+    assert (
+        "authorization does not match frozen physical experiment plan"
+        in validate_physical_execution(plan, bad)
+    )
     good = PhysicalExecutionAuthorization(
         plan_digest=plan.digest,
         approved_by="operator",
@@ -48,9 +54,7 @@ def test_hazardous_actuation_is_outside_core_scope():
     plan = PhysicalExperimentPlan(
         experiment_id="PX2",
         objective="regulated operation",
-        actions=(
-            InstrumentAction("a1", "device", "move", {}, "observation", "test"),
-        ),
+        actions=(InstrumentAction("a1", "device", "move", {}, "observation", "test"),),
         risk_class=PhysicalRiskClass.HAZARDOUS_OR_REGULATED,
         stop_conditions=("stop",),
         safety_constraints=("external review",),

@@ -74,7 +74,11 @@ class PriorArtGraph:
                 + ", ".join(f.value for f in missing)
             )
         # Facet blindness lowers confidence but does not manufacture an exact precedent.
-        facet_fraction = 1.0 if not self.contribution.facets else 1.0 - len(missing) / len(self.contribution.facets)
+        facet_fraction = (
+            1.0
+            if not self.contribution.facets
+            else 1.0 - len(missing) / len(self.contribution.facets)
+        )
         return {
             "score": min(base.score, facet_fraction),
             "confidence": min(base.confidence, facet_fraction),

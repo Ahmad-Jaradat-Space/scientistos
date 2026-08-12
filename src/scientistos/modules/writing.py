@@ -30,4 +30,6 @@ def render_claim(claim: ClaimRecord, policy: ClaimPolicy | None = None) -> Rende
         qualifier = "The present analysis provides statistical support that "
     elif claim.level in (EvidenceLevel.E4, EvidenceLevel.E5):
         qualifier = "Reproducible evidence supports that "
-    return RenderedClaim(text=qualifier + claim.statement.rstrip("." ) + ".", allowed=True, reason="ok")
+    return RenderedClaim(
+        text=qualifier + claim.statement.rstrip(".") + ".", allowed=True, reason="ok"
+    )

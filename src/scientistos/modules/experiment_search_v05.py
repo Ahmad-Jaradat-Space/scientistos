@@ -66,7 +66,9 @@ class SearchTrace(Generic[T]):
 
 def canonical_fingerprint(candidate: object) -> str:
     try:
-        payload = json.dumps(candidate, sort_keys=True, default=lambda x: getattr(x, "__dict__", repr(x)))
+        payload = json.dumps(
+            candidate, sort_keys=True, default=lambda x: getattr(x, "__dict__", repr(x))
+        )
     except TypeError:
         payload = repr(candidate)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
@@ -150,7 +152,9 @@ class AdaptiveExperimentSearcher(Generic[T]):
             if no_improve >= budget.patience:
                 stop_reason = "patience"
                 break
-            expandable = [r for r in records.values() if r.depth < budget.max_depth and r.status != "invalid"]
+            expandable = [
+                r for r in records.values() if r.depth < budget.max_depth and r.status != "invalid"
+            ]
             if not expandable:
                 stop_reason = "no_expandable_candidates"
                 break
@@ -182,7 +186,15 @@ class AdaptiveExperimentSearcher(Generic[T]):
                     break
                 spent += score.cost
                 status = "evaluated" if score.validity >= self.validity_floor else "invalid"
-                rec = CandidateRecord(candidate, fp, parent.fingerprint, parent.depth + 1, budget.fidelities[0], score, status=status)
+                rec = CandidateRecord(
+                    candidate,
+                    fp,
+                    parent.fingerprint,
+                    parent.depth + 1,
+                    budget.fidelities[0],
+                    score,
+                    status=status,
+                )
                 records[fp] = rec
                 parent.children.add(fp)
                 if status != "invalid":
@@ -194,11 +206,21 @@ class AdaptiveExperimentSearcher(Generic[T]):
                 break
 
             # Successive promotion: only top low-fidelity candidates consume higher-fidelity budget.
-            eligible_for_promotion.sort(key=lambda r: r.score.utility(cost_weight=self.cost_weight), reverse=True)
-            promote_n = max(1, int(math.ceil(len(eligible_for_promotion) * self.promotion_fraction))) if eligible_for_promotion else 0
+            eligible_for_promotion.sort(
+                key=lambda r: r.score.utility(cost_weight=self.cost_weight), reverse=True
+            )
+            promote_n = (
+                max(1, int(math.ceil(len(eligible_for_promotion) * self.promotion_fraction)))
+                if eligible_for_promotion
+                else 0
+            )
             promoted = eligible_for_promotion[:promote_n]
             for fidelity in budget.fidelities[1:]:
-                if not promoted or evaluations >= budget.max_evaluations or spent >= budget.max_cost:
+                if (
+                    not promoted
+                    or evaluations >= budget.max_evaluations
+                    or spent >= budget.max_cost
+                ):
                     break
                 promoted = promoted[: budget.max_evaluations - evaluations]
                 p_rows = await asyncio.gather(*(ev(r.candidate, fidelity) for r in promoted))
@@ -222,8 +244,14 @@ class AdaptiveExperimentSearcher(Generic[T]):
                             best_utility, best_fp, improved = u, rec.fingerprint, True
                 if stop_reason == "cost_budget":
                     break
-                next_round.sort(key=lambda r: r.score.utility(cost_weight=self.cost_weight), reverse=True)
-                keep = max(1, int(math.ceil(len(next_round) * self.promotion_fraction))) if next_round else 0
+                next_round.sort(
+                    key=lambda r: r.score.utility(cost_weight=self.cost_weight), reverse=True
+                )
+                keep = (
+                    max(1, int(math.ceil(len(next_round) * self.promotion_fraction)))
+                    if next_round
+                    else 0
+                )
                 promoted = next_round[:keep]
             no_improve = 0 if improved else no_improve + 1
             if stop_reason == "cost_budget":
@@ -235,7 +263,15 @@ class AdaptiveExperimentSearcher(Generic[T]):
             stop_reason = "evaluation_budget"
         elif spent >= budget.max_cost and stop_reason == "evaluation_budget":
             stop_reason = "cost_budget"
-        return SearchTrace(best.candidate, best.score, tuple(records.values()), spent, evaluations, stop_reason, len(records))
+        return SearchTrace(
+            best.candidate,
+            best.score,
+            tuple(records.values()),
+            spent,
+            evaluations,
+            stop_reason,
+            len(records),
+        )
 
 
 def _trace_candidate(candidate: object) -> object:
@@ -259,11 +295,17 @@ def _trace_candidate(candidate: object) -> object:
     if is_dataclass(candidate):
         return _trace_candidate(asdict(candidate))
     if isinstance(candidate, dict):
-        return {str(k): _trace_candidate(v) for k, v in sorted(candidate.items(), key=lambda kv: str(kv[0]))}
+        return {
+            str(k): _trace_candidate(v)
+            for k, v in sorted(candidate.items(), key=lambda kv: str(kv[0]))
+        }
     if isinstance(candidate, (list, tuple)):
         return [_trace_candidate(x) for x in candidate]
     if isinstance(candidate, set):
-        return sorted((_trace_candidate(x) for x in candidate), key=lambda x: json.dumps(x, sort_keys=True, default=str))
+        return sorted(
+            (_trace_candidate(x) for x in candidate),
+            key=lambda x: json.dumps(x, sort_keys=True, default=str),
+        )
     data = getattr(candidate, "__dict__", None)
     if isinstance(data, dict):
         return {"type": type(candidate).__name__, "fields": _trace_candidate(data)}

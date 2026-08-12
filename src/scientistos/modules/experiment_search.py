@@ -93,4 +93,6 @@ def ucb_tree_search(
             cursor = nodes[cursor].parent
 
     best_idx = max(range(len(nodes)), key=lambda i: nodes[i].score.utility(cost_weight=cost_weight))
-    return TreeSearchResult(nodes[best_idx].candidate, nodes[best_idx].score, tuple(nodes), iterations)
+    return TreeSearchResult(
+        nodes[best_idx].candidate, nodes[best_idx].score, tuple(nodes), iterations
+    )

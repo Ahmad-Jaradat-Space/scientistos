@@ -49,8 +49,20 @@ class ReviewReport:
         return tuple(f for f in self.findings if f.severity >= 4 and f.confidence >= 0.6)
 
 
-def dimensions_for_project(*, has_empirical_results: bool, has_code: bool, target_journal: bool, has_causal_claims: bool = False, has_figures: bool = False) -> tuple[ReviewDimension, ...]:
-    dims = [ReviewDimension.NOVELTY, ReviewDimension.METHODOLOGY, ReviewDimension.EVIDENCE, ReviewDimension.INTERPRETATION]
+def dimensions_for_project(
+    *,
+    has_empirical_results: bool,
+    has_code: bool,
+    target_journal: bool,
+    has_causal_claims: bool = False,
+    has_figures: bool = False,
+) -> tuple[ReviewDimension, ...]:
+    dims = [
+        ReviewDimension.NOVELTY,
+        ReviewDimension.METHODOLOGY,
+        ReviewDimension.EVIDENCE,
+        ReviewDimension.INTERPRETATION,
+    ]
     if has_empirical_results:
         dims.extend([ReviewDimension.STATISTICS, ReviewDimension.MEASUREMENT])
     if has_code:

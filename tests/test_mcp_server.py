@@ -5,7 +5,12 @@ from scientistos.mcp_server import TOOL_SCHEMAS, handle
 
 def call(name, arguments):
     response = handle(
-        {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": arguments}}
+        {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {"name": name, "arguments": arguments},
+        }
     )
     result = response["result"]
     return json.loads(result["content"][0]["text"]), result["isError"]
@@ -13,7 +18,12 @@ def call(name, arguments):
 
 def test_initialize_echoes_client_protocol_version():
     response = handle(
-        {"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}}
+        {
+            "jsonrpc": "2.0",
+            "id": 0,
+            "method": "initialize",
+            "params": {"protocolVersion": "2024-11-05"},
+        }
     )
     assert response["result"]["protocolVersion"] == "2024-11-05"
     assert response["result"]["serverInfo"]["name"] == "scientistos"
@@ -29,7 +39,10 @@ def test_unknown_method_is_a_protocol_error():
 
 
 def test_every_tool_schema_is_well_formed():
-    assert handle({"jsonrpc": "2.0", "id": 3, "method": "tools/list"})["result"]["tools"] == TOOL_SCHEMAS
+    assert (
+        handle({"jsonrpc": "2.0", "id": 3, "method": "tools/list"})["result"]["tools"]
+        == TOOL_SCHEMAS
+    )
     for tool in TOOL_SCHEMAS:
         assert tool["name"] and tool["description"]
         assert tool["inputSchema"]["type"] == "object"
@@ -74,11 +87,19 @@ def test_evidence_first_round_trip(tmp_path):
 
     hypothesis, err = call(
         "register_hypothesis",
-        {"question_id": rq["id"], "statement": "X contributes to Y", "predictions": ["Y rises with X"], "db": db},
+        {
+            "question_id": rq["id"],
+            "statement": "X contributes to Y",
+            "predictions": ["Y rises with X"],
+            "db": db,
+        },
     )
     assert not err
 
-    _, err = call("add_assumption", {"target_id": hypothesis["id"], "statement": "measurement is unbiased", "db": db})
+    _, err = call(
+        "add_assumption",
+        {"target_id": hypothesis["id"], "statement": "measurement is unbiased", "db": db},
+    )
     assert not err
 
     claim, err = call(
@@ -124,7 +145,13 @@ def test_unverified_evidence_cannot_support_an_e1_claim(tmp_path):
 
     payload, err = call(
         "register_claim",
-        {"statement": "claim", "level": "E1", "confidence": 0.5, "evidence_ids": [evidence["id"]], "db": db},
+        {
+            "statement": "claim",
+            "level": "E1",
+            "confidence": 0.5,
+            "evidence_ids": [evidence["id"]],
+            "db": db,
+        },
     )
     assert err, "the evidence ladder must fail closed rather than accept unverified evidence"
     assert "verification" in payload["error"]
@@ -173,10 +200,15 @@ def test_contract_failures_are_tool_errors_not_transport_errors(tmp_path):
             "jsonrpc": "2.0",
             "id": 9,
             "method": "tools/call",
-            "params": {"name": "research_impact", "arguments": {"node_id": "does_not_exist", "db": db}},
+            "params": {
+                "name": "research_impact",
+                "arguments": {"node_id": "does_not_exist", "db": db},
+            },
         }
     )
-    assert "error" not in response, "an agent-visible tool error must not look like a broken connection"
+    assert "error" not in response, (
+        "an agent-visible tool error must not look like a broken connection"
+    )
     assert response["result"]["isError"]
 
 

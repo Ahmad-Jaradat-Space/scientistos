@@ -25,7 +25,9 @@ def finding_key(f: ReviewFinding) -> str:
     return f"{f.dimension.value}|{f.claim_or_location}|{f.problem}".casefold()
 
 
-def synthesize_review_round(reports: tuple[ReviewReport, ...], previous: ReviewRound | None = None) -> EditorialSynthesis:
+def synthesize_review_round(
+    reports: tuple[ReviewReport, ...], previous: ReviewRound | None = None
+) -> EditorialSynthesis:
     all_findings = [f for r in reports for f in r.findings]
     blocking = tuple(f for f in all_findings if f.severity >= 4 and f.confidence >= 0.5)
     by_location: dict[str, set[str]] = {}
@@ -42,5 +44,7 @@ def synthesize_review_round(reports: tuple[ReviewReport, ...], previous: ReviewR
     if previous:
         resolved = set(previous.resolved_finding_keys)
         for f in all_findings:
-            trace.append((finding_key(f), "regressed" if finding_key(f) in resolved else "new_or_residual"))
+            trace.append(
+                (finding_key(f), "regressed" if finding_key(f) in resolved else "new_or_residual")
+            )
     return EditorialSynthesis(decision, blocking, disagreements, tuple(trace))

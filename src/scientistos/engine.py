@@ -93,9 +93,13 @@ class ResearchEngine:
         self.store.add_edge(experiment.hypothesis_id, RelationType.TESTED_BY, experiment.id)
         return experiment
 
-    def approve(self, target_id: str, action: str, rationale: str, actor: str = "human") -> HumanDecision:
+    def approve(
+        self, target_id: str, action: str, rationale: str, actor: str = "human"
+    ) -> HumanDecision:
         self.store.get_node(target_id)
-        decision = HumanDecision(target_id=target_id, action=action, rationale=rationale, actor=actor)
+        decision = HumanDecision(
+            target_id=target_id, action=action, rationale=rationale, actor=actor
+        )
         self.store.put_node(NodeType.DECISION, decision)
         self.store.add_edge(decision.id, RelationType.APPROVES, target_id, {"action": action})
         return decision
@@ -176,8 +180,14 @@ class ResearchEngine:
             if node_type != NodeType.RESULT:
                 raise ValueError("reproduction records must reference results")
         self.store.put_node(NodeType.REPRODUCTION, reproduction)
-        self.store.add_edge(reproduction.reproduced_result_id, RelationType.REPRODUCES, reproduction.original_result_id)
-        self.store.add_edge(reproduction.id, RelationType.DERIVED_FROM, reproduction.reproduced_result_id)
+        self.store.add_edge(
+            reproduction.reproduced_result_id,
+            RelationType.REPRODUCES,
+            reproduction.original_result_id,
+        )
+        self.store.add_edge(
+            reproduction.id, RelationType.DERIVED_FROM, reproduction.reproduced_result_id
+        )
         return reproduction
 
     def _result_has_passing_reproduction(self, result_id: str) -> bool:
@@ -209,7 +219,9 @@ class ResearchEngine:
             if level.rank >= EvidenceLevel.E1.rank:
                 verification = EvidenceVerification.model_validate(payload["verification"])
                 if not verification.minimum_pass:
-                    raise ValueError("E1+ literature evidence requires existence+locator+entailment+scope verification")
+                    raise ValueError(
+                        "E1+ literature evidence requires existence+locator+entailment+scope verification"
+                    )
         if level.rank >= EvidenceLevel.E2.rank and not result_ids:
             raise ValueError("E2+ empirical claims require result_ids")
         result_payloads: list[dict[str, object]] = []
@@ -223,13 +235,19 @@ class ResearchEngine:
         ):
             raise ValueError("E3+ claims require an explicit uncertainty record")
         if level.rank >= EvidenceLevel.E4.rank:
-            unreproduced = [rid for rid in result_ids if not self._result_has_passing_reproduction(rid)]
+            unreproduced = [
+                rid for rid in result_ids if not self._result_has_passing_reproduction(rid)
+            ]
             if unreproduced:
-                raise ValueError(f"E4+ claims require every supporting result to have a passing independent reproduction: {unreproduced}")
+                raise ValueError(
+                    f"E4+ claims require every supporting result to have a passing independent reproduction: {unreproduced}"
+                )
         if level == EvidenceLevel.E5:
             experiments = {str(p["experiment_id"]) for p in result_payloads}
             if len(experiments) < 2:
-                raise ValueError("E5 claims require corroboration from at least two distinct experiments")
+                raise ValueError(
+                    "E5 claims require corroboration from at least two distinct experiments"
+                )
 
     def register_claim(
         self,
@@ -262,7 +280,11 @@ class ResearchEngine:
         self.store.put_node(NodeType.CLAIM, claim)
         for evidence_id in evidence_ids:
             _, evidence_payload = self.store.get_node(evidence_id)
-            relation = RelationType.OPPOSES if float(evidence_payload.get("support", 0.0)) < 0 else RelationType.SUPPORTS
+            relation = (
+                RelationType.OPPOSES
+                if float(evidence_payload.get("support", 0.0)) < 0
+                else RelationType.SUPPORTS
+            )
             self.store.add_edge(evidence_id, relation, claim.id)
         for result_id in result_ids:
             self.store.add_edge(result_id, RelationType.SUPPORTS, claim.id)

@@ -14,5 +14,5 @@ def test_figure_manifest_and_svg_security(tmp_path):
 
 def test_svg_active_content_is_blocked(tmp_path):
     svg = tmp_path / "bad.svg"
-    svg.write_text('<svg><script>alert(1)</script></svg>')
+    svg.write_text("<svg><script>alert(1)</script></svg>")
     assert not audit_svg_security(svg).passed

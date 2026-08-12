@@ -91,7 +91,15 @@ class ScientificAnswerAuditor:
         if single_source:
             warnings.append("one or more synthesis atoms rely on a single source")
         valid = not unsupported and not numeric_bad and not visual_bad
-        return AnswerAudit(valid, tuple(unsupported), tuple(numeric_bad), tuple(visual_bad), tuple(single_source), (), tuple(warnings))
+        return AnswerAudit(
+            valid,
+            tuple(unsupported),
+            tuple(numeric_bad),
+            tuple(visual_bad),
+            tuple(single_source),
+            (),
+            tuple(warnings),
+        )
 
 
 class DeepScientificRAG:
@@ -171,7 +179,10 @@ class DeepScientificRAG:
             support_type = str(row.get("support_type", "direct"))
             if support_type not in {"direct", "synthesis", "contradiction"}:
                 raise ValueError("invalid support_type")
-            if support_type == "synthesis" and len({evidence[x].source_id for x in ids}) < min_sources_for_synthesis:
+            if (
+                support_type == "synthesis"
+                and len({evidence[x].source_id for x in ids}) < min_sources_for_synthesis
+            ):
                 raise ValueError("synthesis atom lacks independent sources")
             conf = float(row.get("confidence", 0.0))
             if not 0 <= conf <= 1:

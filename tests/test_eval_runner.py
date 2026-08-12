@@ -7,7 +7,9 @@ from scientistos.sandbox.base import ExecutionResult
 
 class FakeSandbox:
     def run(self, command, workspace: Path, timeout_seconds=900):
-        return ExecutionResult(tuple(command), 0, 'log\n{"score":0.8,"metric":"acc","task_count":10}', '', 'fake')
+        return ExecutionResult(
+            tuple(command), 0, 'log\n{"score":0.8,"metric":"acc","task_count":10}', "", "fake"
+        )
 
 
 def test_benchmark_runner_and_paired_comparison(tmp_path):

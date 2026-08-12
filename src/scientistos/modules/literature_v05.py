@@ -80,7 +80,14 @@ class ScientificQueryDecomposer:
             if not name or not queries or name.casefold() in seen:
                 continue
             seen.add(name.casefold())
-            out.append(QueryFacet(name, str(row.get("description") or ""), queries, bool(row.get("required", True))))
+            out.append(
+                QueryFacet(
+                    name,
+                    str(row.get("description") or ""),
+                    queries,
+                    bool(row.get("required", True)),
+                )
+            )
         if not out:
             return self._fallback(q, max_facets=max_facets)
         return tuple(out)
@@ -89,10 +96,26 @@ class ScientificQueryDecomposer:
     def _fallback(q: str, *, max_facets: int) -> tuple[QueryFacet, ...]:
         rows = [
             QueryFacet("direct", "exact research question", (q,)),
-            QueryFacet("reviews", "secondary evidence and vocabulary", (f"{q} systematic review", f"{q} review")),
-            QueryFacet("methods", "methods used to study the question", (f"{q} methods", f"{q} methodology")),
-            QueryFacet("negative", "null, contradictory, and failed findings", (f"{q} null result", f"{q} limitations", f"{q} contradictory")),
-            QueryFacet("sota", "benchmark and state-of-the-art comparisons", (f"{q} benchmark", f"{q} state of the art")),
+            QueryFacet(
+                "reviews",
+                "secondary evidence and vocabulary",
+                (f"{q} systematic review", f"{q} review"),
+            ),
+            QueryFacet(
+                "methods",
+                "methods used to study the question",
+                (f"{q} methods", f"{q} methodology"),
+            ),
+            QueryFacet(
+                "negative",
+                "null, contradictory, and failed findings",
+                (f"{q} null result", f"{q} limitations", f"{q} contradictory"),
+            ),
+            QueryFacet(
+                "sota",
+                "benchmark and state-of-the-art comparisons",
+                (f"{q} benchmark", f"{q} state of the art"),
+            ),
         ]
         return tuple(rows[:max_facets])
 
@@ -171,12 +194,24 @@ class DeepLiteratureSearcher:
         if self.reranker and ranked:
             ranked = await self.reranker.rerank(question, ranked, top_k=min(max_works, len(ranked)))
         else:
-            ranked.sort(key=lambda w: (_richness(w), int(w.citation_count or 0), int(w.year or 0)), reverse=True)
-        coverage = _coverage(observations, facet_hits, round_new_rates[-1] if round_new_rates else 1.0, target_recall)
-        return DeepLiteratureResult(tuple(ranked[:max_works]), facets, tuple(executed), coverage, len(round_new_rates))
+            ranked.sort(
+                key=lambda w: (_richness(w), int(w.citation_count or 0), int(w.year or 0)),
+                reverse=True,
+            )
+        coverage = _coverage(
+            observations, facet_hits, round_new_rates[-1] if round_new_rates else 1.0, target_recall
+        )
+        return DeepLiteratureResult(
+            tuple(ranked[:max_works]), facets, tuple(executed), coverage, len(round_new_rates)
+        )
 
 
-def _coverage(observations: Counter[str], facet_hits: dict[str, bool], recent_new_rate: float, target_recall: float) -> SearchCoverageReport:
+def _coverage(
+    observations: Counter[str],
+    facet_hits: dict[str, bool],
+    recent_new_rate: float,
+    target_recall: float,
+) -> SearchCoverageReport:
     n_obs = sum(observations.values())
     s_obs = len(observations)
     f1 = sum(1 for x in observations.values() if x == 1)

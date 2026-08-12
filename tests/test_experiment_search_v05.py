@@ -19,20 +19,30 @@ async def evaluator(x, fidelity):
 
 
 def test_adaptive_search_finds_better_candidate_and_promotes():
-    searcher = AdaptiveExperimentSearcher(mutator=mutator, evaluator=evaluator, workers=3, branching=3, promotion_fraction=.5)
-    trace = asyncio.run(searcher.search(0, SearchBudget(max_cost=20, max_evaluations=40, fidelities=(1, 2, 4), patience=10)))
+    searcher = AdaptiveExperimentSearcher(
+        mutator=mutator, evaluator=evaluator, workers=3, branching=3, promotion_fraction=0.5
+    )
+    trace = asyncio.run(
+        searcher.search(
+            0, SearchBudget(max_cost=20, max_evaluations=40, fidelities=(1, 2, 4), patience=10)
+        )
+    )
     assert trace.best_score.primary > 8
     assert trace.unique_candidates > 2
     assert any(r.fidelity > 1 for r in trace.records)
 
 
 def test_duplicate_candidates_are_suppressed():
-    async def dup(x, n): return [x + 1] * n
+    async def dup(x, n):
+        return [x + 1] * n
+
     s = AdaptiveExperimentSearcher(mutator=dup, evaluator=evaluator, branching=5)
-    trace = asyncio.run(s.search(0, SearchBudget(max_cost=5, max_evaluations=10, fidelities=(1,), patience=3)))
+    trace = asyncio.run(
+        s.search(0, SearchBudget(max_cost=5, max_evaluations=10, fidelities=(1,), patience=3))
+    )
     fps = [r.fingerprint for r in trace.records]
     assert len(fps) == len(set(fps))
 
 
 def test_fingerprint_is_canonical_for_dict_order():
-    assert canonical_fingerprint({"a":1,"b":2}) == canonical_fingerprint({"b":2,"a":1})
+    assert canonical_fingerprint({"a": 1, "b": 2}) == canonical_fingerprint({"b": 2, "a": 1})

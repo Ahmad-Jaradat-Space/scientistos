@@ -12,7 +12,9 @@ class Evaluator:
 
 
 def test_objective_search_improves():
-    out = evolutionary_search([0], Generator(), Evaluator(), generations=4, children_per_parent=3, keep=3)
+    out = evolutionary_search(
+        [0], Generator(), Evaluator(), generations=4, children_per_parent=3, keep=3
+    )
     assert out[0].score > -10
 
 

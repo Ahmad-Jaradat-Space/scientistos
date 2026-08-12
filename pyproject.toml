@@ -54,10 +54,6 @@ line-length = 100
 select = ["E", "F", "I", "UP", "B", "SIM"]
 ignore = [
   "E501",
-  # Much of src/scientistos/modules is written in a deliberately compressed one-line
-  # style (1153 occurrences). Reformatting it is a standalone decision, not a bug fix.
-  "E701",
-  "E702",
   # typer.Option(...) as a default argument is the required Typer idiom, not a mutable default.
   "B008",
   # Every flagged closure is built and consumed inside the same loop iteration.

@@ -38,7 +38,13 @@ class DiscoveryDecision:
     reason: str = ""
 
 
-def advance_discovery(state: DiscoveryState, *, candidates: list[ExperimentCandidate] | None = None, budget: float = 0.0, physical_or_external_execution: bool = False) -> DiscoveryDecision:
+def advance_discovery(
+    state: DiscoveryState,
+    *,
+    candidates: list[ExperimentCandidate] | None = None,
+    budget: float = 0.0,
+    physical_or_external_execution: bool = False,
+) -> DiscoveryDecision:
     """Deterministic control plane for closed-loop discovery.
 
     Reasoning content comes from Scientist/Auditor, but they do not own the transition. Negative
@@ -59,8 +65,19 @@ def advance_discovery(state: DiscoveryState, *, candidates: list[ExperimentCandi
         portfolio = select_portfolio(candidates, budget)
         if not portfolio.selected:
             return DiscoveryDecision(state, reason="no candidate fits budget")
-        next_state = DiscoveryState(**{**state.__dict__, "phase": DiscoveryPhase.EXECUTE, "history": state.history + ("portfolio_selected",)})
-        return DiscoveryDecision(next_state, tuple(x.id for x in portfolio.selected), physical_or_external_execution, "selected Pareto-efficient experiment portfolio")
+        next_state = DiscoveryState(
+            **{
+                **state.__dict__,
+                "phase": DiscoveryPhase.EXECUTE,
+                "history": state.history + ("portfolio_selected",),
+            }
+        )
+        return DiscoveryDecision(
+            next_state,
+            tuple(x.id for x in portfolio.selected),
+            physical_or_external_execution,
+            "selected Pareto-efficient experiment portfolio",
+        )
     elif state.phase == DiscoveryPhase.EXECUTE:
         phase = DiscoveryPhase.ANALYZE
         reason = "execution completed; analyze preregistered outcomes"
@@ -71,10 +88,21 @@ def advance_discovery(state: DiscoveryState, *, candidates: list[ExperimentCandi
         phase = DiscoveryPhase.UPDATE
         reason = "falsification complete; update hypothesis set and uncertainty"
     elif state.phase == DiscoveryPhase.UPDATE:
-        stop = should_stop_discovery(best_information_gain=state.best_information_gain, repeated_null_rounds=state.repeated_null_rounds, budget_remaining_fraction=state.budget_remaining_fraction)
+        stop = should_stop_discovery(
+            best_information_gain=state.best_information_gain,
+            repeated_null_rounds=state.repeated_null_rounds,
+            budget_remaining_fraction=state.budget_remaining_fraction,
+        )
         phase = DiscoveryPhase.STOP if stop else DiscoveryPhase.OBSERVE
         reason = "stopping rule met" if stop else "continue next evidence cycle"
     else:
         return DiscoveryDecision(state, reason="discovery already stopped")
-    next_state = DiscoveryState(**{**state.__dict__, "phase": phase, "cycle": state.cycle + (1 if phase == DiscoveryPhase.OBSERVE else 0), "history": state.history + (reason,)})
+    next_state = DiscoveryState(
+        **{
+            **state.__dict__,
+            "phase": phase,
+            "cycle": state.cycle + (1 if phase == DiscoveryPhase.OBSERVE else 0),
+            "history": state.history + (reason,),
+        }
+    )
     return DiscoveryDecision(next_state, reason=reason)

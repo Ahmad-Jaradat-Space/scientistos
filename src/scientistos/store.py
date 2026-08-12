@@ -69,10 +69,14 @@ class GraphStore:
                 """
             )
 
-    def _append_event(self, conn: sqlite3.Connection, event_type: str, payload: dict[str, Any]) -> str:
+    def _append_event(
+        self, conn: sqlite3.Connection, event_type: str, payload: dict[str, Any]
+    ) -> str:
         row = conn.execute("SELECT event_hash FROM events ORDER BY seq DESC LIMIT 1").fetchone()
         prev_hash = row["event_hash"] if row else "GENESIS"
-        body = canonical_json({"event_type": event_type, "payload": payload, "prev_hash": prev_hash})
+        body = canonical_json(
+            {"event_type": event_type, "payload": payload, "prev_hash": prev_hash}
+        )
         event_hash = sha256_text(body)
         conn.execute(
             "INSERT INTO events(event_type,payload_json,prev_hash,event_hash) VALUES (?,?,?,?)",
@@ -93,7 +97,9 @@ class GraphStore:
 
     def get_node(self, node_id: str) -> tuple[NodeType, dict[str, Any]]:
         with self.connect() as conn:
-            row = conn.execute("SELECT node_type,payload_json FROM nodes WHERE id=?", (node_id,)).fetchone()
+            row = conn.execute(
+                "SELECT node_type,payload_json FROM nodes WHERE id=?", (node_id,)
+            ).fetchone()
         if not row:
             raise KeyError(node_id)
         return NodeType(row["node_type"]), json.loads(row["payload_json"])
@@ -130,7 +136,6 @@ class GraphStore:
             for r in rows
         ]
 
-
     def incoming(self, node_id: str, relation: RelationType | None = None) -> list[dict[str, Any]]:
         query = "SELECT src,relation,metadata_json FROM edges WHERE dst=?"
         args: list[Any] = [node_id]
@@ -159,7 +164,6 @@ class GraphStore:
             {"id": r["id"], "node_type": r["node_type"], "payload": json.loads(r["payload_json"])}
             for r in rows
         ]
-
 
     def event_chain_head(self) -> str:
         with self.connect() as conn:
@@ -199,7 +203,9 @@ class GraphStore:
         }
         payload["graph_digest"] = sha256_text(canonical_json(payload))
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(payload, indent=2, sort_keys=True, default=str), encoding="utf-8")
+        path.write_text(
+            json.dumps(payload, indent=2, sort_keys=True, default=str), encoding="utf-8"
+        )
         return path
 
     def verify_event_chain(self) -> tuple[bool, str | None]:

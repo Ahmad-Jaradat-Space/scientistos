@@ -26,7 +26,9 @@ class SearchHit:
     score: float
 
 
-def chunk_text(text: str, *, source_id: str, target_chars: int = 1800, overlap_chars: int = 220) -> list[Chunk]:
+def chunk_text(
+    text: str, *, source_id: str, target_chars: int = 1800, overlap_chars: int = 220
+) -> list[Chunk]:
     if target_chars < 200 or overlap_chars >= target_chars:
         raise ValueError("invalid chunk sizing")
     paragraphs = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
@@ -40,9 +42,9 @@ def chunk_text(text: str, *, source_id: str, target_chars: int = 1800, overlap_c
             digest = sha256_text(buf)
             chunks.append(
                 Chunk(
-                    chunk_id=f"{source_id}:{len(chunks)+1}:{digest[:10]}",
+                    chunk_id=f"{source_id}:{len(chunks) + 1}:{digest[:10]}",
                     source_id=source_id,
-                    locator=f"paragraphs {start_para}-{para_idx-1}",
+                    locator=f"paragraphs {start_para}-{para_idx - 1}",
                     text=buf,
                     digest=digest,
                     metadata={},
@@ -57,7 +59,7 @@ def chunk_text(text: str, *, source_id: str, target_chars: int = 1800, overlap_c
         digest = sha256_text(buf)
         chunks.append(
             Chunk(
-                chunk_id=f"{source_id}:{len(chunks)+1}:{digest[:10]}",
+                chunk_id=f"{source_id}:{len(chunks) + 1}:{digest[:10]}",
                 source_id=source_id,
                 locator=f"paragraphs {start_para}-{max(start_para, para_idx)}",
                 text=buf,
@@ -102,14 +104,25 @@ class LocalCorpus:
         added = 0
         with self.connect() as conn:
             for c in chunks:
-                exists = conn.execute("SELECT 1 FROM chunks WHERE chunk_id=?", (c.chunk_id,)).fetchone()
+                exists = conn.execute(
+                    "SELECT 1 FROM chunks WHERE chunk_id=?", (c.chunk_id,)
+                ).fetchone()
                 if exists:
                     continue
                 conn.execute(
                     "INSERT INTO chunks(chunk_id,source_id,locator,text,digest,metadata_json) VALUES (?,?,?,?,?,?)",
-                    (c.chunk_id, c.source_id, c.locator, c.text, c.digest, json.dumps(c.metadata, sort_keys=True)),
+                    (
+                        c.chunk_id,
+                        c.source_id,
+                        c.locator,
+                        c.text,
+                        c.digest,
+                        json.dumps(c.metadata, sort_keys=True),
+                    ),
                 )
-                conn.execute("INSERT INTO chunks_fts(chunk_id,text) VALUES (?,?)", (c.chunk_id, c.text))
+                conn.execute(
+                    "INSERT INTO chunks_fts(chunk_id,text) VALUES (?,?)", (c.chunk_id, c.text)
+                )
                 added += 1
         return added
 

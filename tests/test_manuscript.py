@@ -13,9 +13,13 @@ def test_manuscript_renderer_uses_graph_citation_anchors(tmp_path):
         "x",
         1,
         1,
-        verification=EvidenceVerification(existence=True, locator=True, entailment=True, scope_match=True, checked_by="test"),
+        verification=EvidenceVerification(
+            existence=True, locator=True, entailment=True, scope_match=True, checked_by="test"
+        ),
     )
-    claim = e.register_claim("X is reported", level=EvidenceLevel.E1, confidence=0.8, evidence_ids=[ev.id])
+    claim = e.register_claim(
+        "X is reported", level=EvidenceLevel.E1, confidence=0.8, evidence_ids=[ev.id]
+    )
     rendered = GraphManuscriptRenderer(e.store).render_section("Results", [claim.id])
     md = rendered.to_markdown()
     assert src.id in md

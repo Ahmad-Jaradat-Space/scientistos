@@ -12,4 +12,6 @@ class EmbeddingProvider(Protocol):
 
 
 class VisionProvider(Protocol):
-    async def analyze_image(self, *, image_bytes: bytes, instruction: str, media_type: str = "image/png") -> str: ...
+    async def analyze_image(
+        self, *, image_bytes: bytes, instruction: str, media_type: str = "image/png"
+    ) -> str: ...

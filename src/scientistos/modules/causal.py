@@ -56,7 +56,9 @@ def _ols(y: np.ndarray, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return beta, cov
 
 
-def adjusted_ate(outcome: Iterable[float], treatment: Iterable[float], covariates: Iterable[Iterable[float]] = ()) -> CausalEstimate:
+def adjusted_ate(
+    outcome: Iterable[float], treatment: Iterable[float], covariates: Iterable[Iterable[float]] = ()
+) -> CausalEstimate:
     y = np.asarray(list(outcome), dtype=float)
     t = np.asarray(list(treatment), dtype=float)
     c = np.asarray(list(covariates), dtype=float)
@@ -80,7 +82,9 @@ def adjusted_ate(outcome: Iterable[float], treatment: Iterable[float], covariate
     )
 
 
-def difference_in_differences(y: Iterable[float], treated: Iterable[int], post: Iterable[int]) -> CausalEstimate:
+def difference_in_differences(
+    y: Iterable[float], treated: Iterable[int], post: Iterable[int]
+) -> CausalEstimate:
     yv = np.asarray(list(y), dtype=float)
     tv = np.asarray(list(treated), dtype=float)
     pv = np.asarray(list(post), dtype=float)
@@ -94,11 +98,19 @@ def difference_in_differences(y: Iterable[float], treated: Iterable[int], post: 
         estimate=float(beta[3]),
         standard_error=float(np.sqrt(max(0.0, cov[3, 3]))),
         assumptions=("parallel trends", "no anticipation", "stable composition", "SUTVA"),
-        diagnostics={"cell_sizes": str(cells), "all_cells_nonempty": all(v > 0 for v in cells.values())},
+        diagnostics={
+            "cell_sizes": str(cells),
+            "all_cells_nonempty": all(v > 0 for v in cells.values()),
+        },
     )
 
 
-def instrumental_variables_2sls(y: Iterable[float], treatment: Iterable[float], instrument: Iterable[float], covariates: Iterable[Iterable[float]] = ()) -> CausalEstimate:
+def instrumental_variables_2sls(
+    y: Iterable[float],
+    treatment: Iterable[float],
+    instrument: Iterable[float],
+    covariates: Iterable[Iterable[float]] = (),
+) -> CausalEstimate:
     yv = np.asarray(list(y), dtype=float)
     tv = np.asarray(list(treatment), dtype=float)
     zv = np.asarray(list(instrument), dtype=float)
@@ -109,7 +121,11 @@ def instrumental_variables_2sls(y: Iterable[float], treatment: Iterable[float], 
     b1, _ = _ols(tv, Z)
     Z1 = np.column_stack([np.ones(len(zv)), Z])
     fitted = Z1 @ b1
-    X2 = fitted[:, None] if not cv.size else np.column_stack([fitted, cv if cv.ndim > 1 else cv[:, None]])
+    X2 = (
+        fitted[:, None]
+        if not cv.size
+        else np.column_stack([fitted, cv if cv.ndim > 1 else cv[:, None]])
+    )
     b2, cov2 = _ols(yv, X2)
     # First-stage partial strength proxy (not a full robust first-stage F with controls).
     corr = float(np.corrcoef(zv, tv)[0, 1]) if np.std(zv) and np.std(tv) else 0.0
@@ -117,12 +133,22 @@ def instrumental_variables_2sls(y: Iterable[float], treatment: Iterable[float], 
         estimand="LATE under valid instrument assumptions",
         estimate=float(b2[1]),
         standard_error=float(np.sqrt(max(0.0, cov2[1, 1]))),
-        assumptions=("relevance", "exclusion restriction", "instrument independence", "monotonicity"),
-        diagnostics={"instrument_treatment_correlation": corr, "weak_instrument_warning": abs(corr) < 0.1},
+        assumptions=(
+            "relevance",
+            "exclusion restriction",
+            "instrument independence",
+            "monotonicity",
+        ),
+        diagnostics={
+            "instrument_treatment_correlation": corr,
+            "weak_instrument_warning": abs(corr) < 0.1,
+        },
     )
 
 
-def regression_discontinuity(y: Iterable[float], running: Iterable[float], cutoff: float, bandwidth: float) -> CausalEstimate:
+def regression_discontinuity(
+    y: Iterable[float], running: Iterable[float], cutoff: float, bandwidth: float
+) -> CausalEstimate:
     yv = np.asarray(list(y), dtype=float)
     rv = np.asarray(list(running), dtype=float)
     mask = np.abs(rv - cutoff) <= bandwidth
@@ -135,7 +161,11 @@ def regression_discontinuity(y: Iterable[float], running: Iterable[float], cutof
         estimand="local treatment effect at cutoff",
         estimate=float(beta[1]),
         standard_error=float(np.sqrt(max(0.0, cov[1, 1]))),
-        assumptions=("continuity at cutoff", "no precise manipulation", "local specification adequacy"),
+        assumptions=(
+            "continuity at cutoff",
+            "no precise manipulation",
+            "local specification adequacy",
+        ),
         diagnostics={"n_bandwidth": float(mask.sum()), "bandwidth": float(bandwidth)},
     )
 
@@ -149,30 +179,62 @@ def e_value(risk_ratio: float) -> float:
     return float(risk_ratio + np.sqrt(risk_ratio * (risk_ratio - 1)))
 
 
-def doubly_robust_ate(outcome: Iterable[float], treatment: Iterable[int], covariates: Iterable[Iterable[float]]) -> CausalEstimate:
+def doubly_robust_ate(
+    outcome: Iterable[float], treatment: Iterable[int], covariates: Iterable[Iterable[float]]
+) -> CausalEstimate:
     """Augmented inverse-probability weighted ATE with simple logistic/linear nuisance models.
 
     Intended as a transparent baseline. For publication work, cross-fitting/TMLE and domain-specific
     diagnostics should be preferred when sample size and design permit.
     """
     import statsmodels.api as sm
-    y=np.asarray(list(outcome),float); t=np.asarray(list(treatment),float); x=np.asarray(list(covariates),float)
-    if x.ndim==1: x=x[:,None]
-    if not (len(y)==len(t)==x.shape[0]) or len(y)<10:
+
+    y = np.asarray(list(outcome), float)
+    t = np.asarray(list(treatment), float)
+    x = np.asarray(list(covariates), float)
+    if x.ndim == 1:
+        x = x[:, None]
+    if not (len(y) == len(t) == x.shape[0]) or len(y) < 10:
         raise ValueError("matching n>=10 required")
-    X=sm.add_constant(x,has_constant="add")
-    prop=sm.GLM(t,X,family=sm.families.Binomial()).fit().predict(X)
-    prop=np.clip(prop,0.01,0.99)
-    X1=sm.add_constant(np.column_stack([np.ones(len(t)),x]),has_constant="add")
-    X0=sm.add_constant(np.column_stack([np.zeros(len(t)),x]),has_constant="add")
-    Xobs=sm.add_constant(np.column_stack([t,x]),has_constant="add")
-    out=sm.OLS(y,Xobs).fit()
-    m1=out.predict(X1); m0=out.predict(X0)
-    pseudo=(m1-m0) + t*(y-m1)/prop - (1-t)*(y-m0)/(1-prop)
-    est=float(np.mean(pseudo)); se=float(np.std(pseudo,ddof=1)/np.sqrt(len(pseudo)))
-    return CausalEstimate("ATE via augmented inverse-probability weighting",est,se,("consistency","conditional ignorability","positivity","one nuisance model correctly specified"),{"n":float(len(y)),"min_propensity":float(prop.min()),"max_propensity":float(prop.max()),"positivity_warning":bool(prop.min()<0.05 or prop.max()>0.95)})
+    X = sm.add_constant(x, has_constant="add")
+    prop = sm.GLM(t, X, family=sm.families.Binomial()).fit().predict(X)
+    prop = np.clip(prop, 0.01, 0.99)
+    X1 = sm.add_constant(np.column_stack([np.ones(len(t)), x]), has_constant="add")
+    X0 = sm.add_constant(np.column_stack([np.zeros(len(t)), x]), has_constant="add")
+    Xobs = sm.add_constant(np.column_stack([t, x]), has_constant="add")
+    out = sm.OLS(y, Xobs).fit()
+    m1 = out.predict(X1)
+    m0 = out.predict(X0)
+    pseudo = (m1 - m0) + t * (y - m1) / prop - (1 - t) * (y - m0) / (1 - prop)
+    est = float(np.mean(pseudo))
+    se = float(np.std(pseudo, ddof=1) / np.sqrt(len(pseudo)))
+    return CausalEstimate(
+        "ATE via augmented inverse-probability weighting",
+        est,
+        se,
+        (
+            "consistency",
+            "conditional ignorability",
+            "positivity",
+            "one nuisance model correctly specified",
+        ),
+        {
+            "n": float(len(y)),
+            "min_propensity": float(prop.min()),
+            "max_propensity": float(prop.max()),
+            "positivity_warning": bool(prop.min() < 0.05 or prop.max() > 0.95),
+        },
+    )
 
 
-def placebo_did(y: Iterable[float], treated: Iterable[int], post_placebo: Iterable[int]) -> CausalEstimate:
-    estimate=difference_in_differences(y,treated,post_placebo)
-    return CausalEstimate("placebo DiD effect (should be near zero)",estimate.estimate,estimate.standard_error,estimate.assumptions,{**estimate.diagnostics,"placebo":True})
+def placebo_did(
+    y: Iterable[float], treated: Iterable[int], post_placebo: Iterable[int]
+) -> CausalEstimate:
+    estimate = difference_in_differences(y, treated, post_placebo)
+    return CausalEstimate(
+        "placebo DiD effect (should be near zero)",
+        estimate.estimate,
+        estimate.standard_error,
+        estimate.assumptions,
+        {**estimate.diagnostics, "placebo": True},
+    )

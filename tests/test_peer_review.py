@@ -32,7 +32,9 @@ def payload(severity):
 
 def reviewer(name, family, severity):
     route = ModelRoute(name, family, frozenset({TaskClass.AUDIT}))
-    return StructuredReviewer(MockProvider(payload(severity)), ReviewerConfig(route, (ReviewDimension.METHODOLOGY,)))
+    return StructuredReviewer(
+        MockProvider(payload(severity)), ReviewerConfig(route, (ReviewDimension.METHODOLOGY,))
+    )
 
 
 def test_cross_family_review_panel_surfaces_blockers():

@@ -62,7 +62,11 @@ def materialize_context(
     truncated = False
     for _, _, node_id in candidates:
         node_type, payload = store.get_node(node_id)
-        line = json.dumps({"id": node_id, "type": node_type.value, "payload": payload}, sort_keys=True, default=str)
+        line = json.dumps(
+            {"id": node_id, "type": node_type.value, "payload": payload},
+            sort_keys=True,
+            default=str,
+        )
         estimate = max(1, len(line) // 4)
         if used + estimate > token_budget:
             truncated = True

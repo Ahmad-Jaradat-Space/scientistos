@@ -152,10 +152,18 @@ class HybridScientificRetriever:
                 penalty = 0.0
                 if selected:
                     ev = self._fallback_vectors[eid]
-                    max_sim = max(cosine(ev, self._fallback_vectors[s.element.element_id]) for s in selected)
-                    same_source = max((1.0 if s.element.source_id == e.source_id else 0.0) for s in selected)
-                    same_modality = max((1.0 if s.element.modality == e.modality else 0.0) for s in selected)
-                    penalty = lambda_diversity * (0.55 * max_sim + 0.25 * same_source + 0.20 * same_modality)
+                    max_sim = max(
+                        cosine(ev, self._fallback_vectors[s.element.element_id]) for s in selected
+                    )
+                    same_source = max(
+                        (1.0 if s.element.source_id == e.source_id else 0.0) for s in selected
+                    )
+                    same_modality = max(
+                        (1.0 if s.element.modality == e.modality else 0.0) for s in selected
+                    )
+                    penalty = lambda_diversity * (
+                        0.55 * max_sim + 0.25 * same_source + 0.20 * same_modality
+                    )
                 score = base[eid] - penalty
                 if best is None or score > best[0]:
                     best = (score, eid, penalty)
@@ -183,7 +191,11 @@ def estimate_search_completeness(
         return SearchCompleteness(0, 0, 1.0, 0.0, True)
     union = set().union(*ranked_result_source_sets)
     recent = ranked_result_source_sets[-1]
-    prior = set().union(*ranked_result_source_sets[:-1]) if len(ranked_result_source_sets) > 1 else set()
+    prior = (
+        set().union(*ranked_result_source_sets[:-1])
+        if len(ranked_result_source_sets) > 1
+        else set()
+    )
     novelty_rate = len(recent - prior) / max(1, len(recent))
     # Saturation increases as repeated searches stop finding unseen sources.
     saturation = max(0.0, min(1.0, 1.0 - novelty_rate))
@@ -191,7 +203,13 @@ def estimate_search_completeness(
     facet_ratio = sum(bool(v) for v in facets.values()) / max(1, len(facets)) if facets else 1.0
     saturation *= facet_ratio
     unseen = 1.0 - saturation
-    return SearchCompleteness(len(union), sum(bool(v) for v in facets.values()), unseen, saturation, saturation < stop_threshold)
+    return SearchCompleteness(
+        len(union),
+        sum(bool(v) for v in facets.values()),
+        unseen,
+        saturation,
+        saturation < stop_threshold,
+    )
 
 
 def pseudo_relevance_expansion(query: str, top_texts: Sequence[str], *, max_terms: int = 6) -> str:

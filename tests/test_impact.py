@@ -15,7 +15,9 @@ def test_assumption_impact_reaches_claim_and_figure(tmp_path):
         "e",
         1.0,
         1.0,
-        verification=EvidenceVerification(existence=True, locator=True, entailment=True, scope_match=True),
+        verification=EvidenceVerification(
+            existence=True, locator=True, entailment=True, scope_match=True
+        ),
     )
     claim = engine.register_claim(
         "C", level=EvidenceLevel.E1, confidence=0.8, evidence_ids=[ev.id], assumption_ids=[asm.id]

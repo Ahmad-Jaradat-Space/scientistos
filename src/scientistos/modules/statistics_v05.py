@@ -25,7 +25,9 @@ class ModelDiagnosticReport:
     warnings: tuple[str, ...]
 
 
-def ols_diagnostics(data: pd.DataFrame, formula: str) -> tuple[dict[str, object], ModelDiagnosticReport]:
+def ols_diagnostics(
+    data: pd.DataFrame, formula: str
+) -> tuple[dict[str, object], ModelDiagnosticReport]:
     fit = smf.ols(formula, data=data).fit()
     resid = np.asarray(fit.resid, float)
     exog = np.asarray(fit.model.exog, float)
@@ -73,8 +75,12 @@ def ols_diagnostics(data: pd.DataFrame, formula: str) -> tuple[dict[str, object]
     return model, report
 
 
-def mixed_effects_linear(data: pd.DataFrame, formula: str, group: str, *, re_formula: str | None = None) -> dict[str, object]:
-    fit = smf.mixedlm(formula, data=data, groups=data[group], re_formula=re_formula).fit(reml=True, method="lbfgs")
+def mixed_effects_linear(
+    data: pd.DataFrame, formula: str, group: str, *, re_formula: str | None = None
+) -> dict[str, object]:
+    fit = smf.mixedlm(formula, data=data, groups=data[group], re_formula=re_formula).fit(
+        reml=True, method="lbfgs"
+    )
     cov_re = np.asarray(fit.cov_re, float)
     return {
         "method": "linear_mixed_effects",
@@ -92,7 +98,11 @@ def wilcoxon_signed_rank(a: Iterable[float], b: Iterable[float]) -> dict[str, fl
     if len(x) != len(y) or len(x) < 3:
         raise ValueError("paired samples n>=3 required")
     r = st.wilcoxon(x, y, zero_method="wilcox")
-    return {"statistic": float(r.statistic), "p_value": float(r.pvalue), "median_difference": float(np.median(x - y))}
+    return {
+        "statistic": float(r.statistic),
+        "p_value": float(r.pvalue),
+        "median_difference": float(np.median(x - y)),
+    }
 
 
 def friedman_test(*conditions: Iterable[float]) -> dict[str, float]:
@@ -125,7 +135,13 @@ def kaplan_meier(time: Iterable[float], event: Iterable[int]) -> dict[str, objec
         se = surv * math.sqrt(greenwood) if greenwood > 0 else 0.0
         rows.append((ti, at_risk, d, surv, se))
     median = next((ti for ti, _, _, s, _ in rows if s <= 0.5), None)
-    return {"method": "Kaplan-Meier", "n": len(t), "events": int(e.sum()), "curve": rows, "median_survival": median}
+    return {
+        "method": "Kaplan-Meier",
+        "n": len(t),
+        "events": int(e.sum()),
+        "curve": rows,
+        "median_survival": median,
+    }
 
 
 def holm_adjust(p_values: Iterable[float]) -> list[float]:
@@ -156,7 +172,9 @@ def bca_bootstrap_ci(
         raise ValueError("BCa requires n>=5 and reps>=200")
     theta = float(statistic(x))
     rng = np.random.default_rng(seed)
-    boots = np.asarray([statistic(rng.choice(x, size=len(x), replace=True)) for _ in range(reps)], float)
+    boots = np.asarray(
+        [statistic(rng.choice(x, size=len(x), replace=True)) for _ in range(reps)], float
+    )
     prop = np.clip(np.mean(boots < theta), 1 / (2 * reps), 1 - 1 / (2 * reps))
     z0 = float(st.norm.ppf(prop))
     jack = np.asarray([statistic(np.delete(x, i)) for i in range(len(x))], float)

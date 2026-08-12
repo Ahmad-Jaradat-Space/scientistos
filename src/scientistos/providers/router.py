@@ -30,7 +30,9 @@ class ModelRouter:
         self.routes = routes
 
     def choose(self, task: TaskClass, *, max_cost_tier: int = 3) -> ModelRoute:
-        eligible = [r for r in self.routes if task in r.task_classes and r.cost_tier <= max_cost_tier]
+        eligible = [
+            r for r in self.routes if task in r.task_classes and r.cost_tier <= max_cost_tier
+        ]
         if not eligible:
             raise LookupError(f"no model route available for {task}")
         return sorted(eligible, key=lambda r: (r.cost_tier, r.name))[0]

@@ -23,7 +23,9 @@ class StructuredReviewer:
     async def review(self, manuscript_packet: str) -> ReviewReport:
         dims = ", ".join(d.value for d in self.config.dimensions)
         system = (
-            "You are an independent scientific reviewer. Review only these dimensions: " + dims + ". "
+            "You are an independent scientific reviewer. Review only these dimensions: "
+            + dims
+            + ". "
             "Do not rewrite the paper. Return STRICT JSON only with keys decision and findings. "
             "findings is an array of objects with exactly: dimension,severity,claim_or_location,problem,evidence,required_action,confidence. "
             "severity is integer 1..5 and confidence is [0,1]. Cite the manuscript packet or evidence supplied; do not invent external facts."
@@ -67,11 +69,15 @@ class IndependentReviewPanel:
         self.reviewers = reviewers
 
     async def review(self, manuscript_packet: str) -> ReviewPanelResult:
-        reports = tuple(await asyncio.gather(*(r.review(manuscript_packet) for r in self.reviewers)))
+        reports = tuple(
+            await asyncio.gather(*(r.review(manuscript_packet) for r in self.reviewers))
+        )
         blocking: list[ReviewFinding] = []
         for report in reports:
             blocking.extend(report.blocking)
-        return ReviewPanelResult(reports, tuple(blocking), len({r.reviewer_family for r in reports}))
+        return ReviewPanelResult(
+            reports, tuple(blocking), len({r.reviewer_family for r in reports})
+        )
 
 
 def _review_json(raw: str) -> dict[str, object]:
@@ -87,7 +93,15 @@ def _review_json(raw: str) -> dict[str, object]:
         raise ValueError("reviewer JSON must contain exactly decision and findings")
     if not isinstance(payload["findings"], list):
         raise ValueError("findings must be an array")
-    required = {"dimension", "severity", "claim_or_location", "problem", "evidence", "required_action", "confidence"}
+    required = {
+        "dimension",
+        "severity",
+        "claim_or_location",
+        "problem",
+        "evidence",
+        "required_action",
+        "confidence",
+    }
     for item in payload["findings"]:
         if not isinstance(item, dict) or set(item) != required:
             raise ValueError("review finding JSON contract mismatch")

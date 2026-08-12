@@ -14,7 +14,9 @@ class DockerSandbox:
         self.memory = memory
         self.cpus = cpus
 
-    def run(self, command: list[str], workspace: Path, timeout_seconds: int = 900) -> ExecutionResult:
+    def run(
+        self, command: list[str], workspace: Path, timeout_seconds: int = 900
+    ) -> ExecutionResult:
         workspace = workspace.resolve()
         docker_command = [
             "docker",

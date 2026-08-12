@@ -17,10 +17,22 @@ class FakeVision:
 
 
 def test_layout_assets_are_visually_enriched_and_marked_verified(tmp_path: Path):
-    asset=tmp_path/'fig.png'; asset.write_bytes(b'png')
-    element=DocumentElement('S1','p1:figure:0',Modality.FIGURE,'page 1','[VISUAL ASSET]',page=1,metadata={'sha256':'x'})
-    parsed=MultimodalParsedDocument(ParsedDocument('S1',(element,),'digest'),(ExtractedAsset(element.element_id,asset,'x',1,None,'figure'),))
-    out=asyncio.run(enrich_multimodal_assets(parsed,vision_provider=FakeVision()))
-    e=out.parsed.elements[0]
-    assert e.metadata['visual_verified'] is True
-    assert '0.91' in e.text and 'accuracy rises' in e.text
+    asset = tmp_path / "fig.png"
+    asset.write_bytes(b"png")
+    element = DocumentElement(
+        "S1",
+        "p1:figure:0",
+        Modality.FIGURE,
+        "page 1",
+        "[VISUAL ASSET]",
+        page=1,
+        metadata={"sha256": "x"},
+    )
+    parsed = MultimodalParsedDocument(
+        ParsedDocument("S1", (element,), "digest"),
+        (ExtractedAsset(element.element_id, asset, "x", 1, None, "figure"),),
+    )
+    out = asyncio.run(enrich_multimodal_assets(parsed, vision_provider=FakeVision()))
+    e = out.parsed.elements[0]
+    assert e.metadata["visual_verified"] is True
+    assert "0.91" in e.text and "accuracy rises" in e.text

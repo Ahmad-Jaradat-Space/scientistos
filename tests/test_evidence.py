@@ -23,7 +23,10 @@ def test_numeric_disagreement_is_detected():
 
 
 def test_bundle_confidence_is_bounded():
-    ps = [EvidencePassage("s1", "p1", "alpha beta gamma"), EvidencePassage("s2", "p2", "alpha beta delta")]
+    ps = [
+        EvidencePassage("s1", "p1", "alpha beta gamma"),
+        EvidencePassage("s2", "p2", "alpha beta delta"),
+    ]
     bundle = verify_bundle("alpha beta", ps, ConservativeLexicalVerifier())
     assert 0 <= bundle.confidence_ceiling < 0.5
     assert lexical_overlap("a b", "a c") > 0

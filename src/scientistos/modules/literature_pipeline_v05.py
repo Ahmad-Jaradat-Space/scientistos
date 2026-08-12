@@ -86,7 +86,12 @@ class LiteratureEvidencePipeline:
                     return await self.ingest_work(work, output_dir=output_dir)
                 except Exception as exc:
                     return WorkIngestionResult(
-                        canonical_work_key(work), False, 0, 0, None, None,
+                        canonical_work_key(work),
+                        False,
+                        0,
+                        0,
+                        None,
+                        None,
                         (f"ingestion failed: {type(exc).__name__}: {exc}",),
                     )
 
@@ -105,7 +110,9 @@ class LiteratureEvidencePipeline:
         asset_dir = root / "assets" / _safe_id(canonical_work_key(work))
         acquired = await self.acquirer.acquire(work, self.resolver, output_dir=raw_dir)
         if acquired is None:
-            return WorkIngestionResult(canonical_work_key(work), False, 0, 0, None, None, ("no open full text resolved",))
+            return WorkIngestionResult(
+                canonical_work_key(work), False, 0, 0, None, None, ("no open full text resolved",)
+            )
         elements, warnings = await self._parse(acquired, asset_dir=asset_dir)
         indexed = self.index.add(elements)
         embedded = 0
@@ -118,15 +125,24 @@ class LiteratureEvidencePipeline:
                 self.index.put_embedding(element, self.embedding_model_key, vector)
                 embedded += 1
         return WorkIngestionResult(
-            acquired.source_id, True, indexed, embedded, acquired.media_type,
-            acquired.sha256, tuple(warnings),
+            acquired.source_id,
+            True,
+            indexed,
+            embedded,
+            acquired.media_type,
+            acquired.sha256,
+            tuple(warnings),
         )
 
-    async def _parse(self, acquired: AcquiredFullText, *, asset_dir: Path) -> tuple[tuple[DocumentElement, ...], tuple[str, ...]]:
+    async def _parse(
+        self, acquired: AcquiredFullText, *, asset_dir: Path
+    ) -> tuple[tuple[DocumentElement, ...], tuple[str, ...]]:
         if acquired.media_type == "application/pdf":
             parsed = parse_pdf_multimodal(acquired.source_id, acquired.path, asset_dir=asset_dir)
             if self.vision_provider and parsed.assets:
-                parsed = await enrich_multimodal_assets(parsed, vision_provider=self.vision_provider)
+                parsed = await enrich_multimodal_assets(
+                    parsed, vision_provider=self.vision_provider
+                )
             return parsed.parsed.elements, parsed.parsed.warnings
         raw = acquired.path.read_text(encoding="utf-8", errors="replace")
         if acquired.media_type in {"text/html", "application/xhtml+xml"}:
@@ -141,7 +157,9 @@ def _html_to_text(raw: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(raw)).strip()
 
 
-def _chunk_text(source_id: str, text: str, *, target_chars: int = 4000) -> tuple[DocumentElement, ...]:
+def _chunk_text(
+    source_id: str, text: str, *, target_chars: int = 4000
+) -> tuple[DocumentElement, ...]:
     paragraphs = [re.sub(r"\s+", " ", p).strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
     if not paragraphs and text.strip():
         paragraphs = [re.sub(r"\s+", " ", text).strip()]
@@ -150,14 +168,24 @@ def _chunk_text(source_id: str, text: str, *, target_chars: int = 4000) -> tuple
     size = 0
     for para in paragraphs:
         if current and size + len(para) > target_chars:
-            chunks.append("\n\n".join(current)); current=[]; size=0
-        current.append(para); size += len(para)
+            chunks.append("\n\n".join(current))
+            current = []
+            size = 0
+        current.append(para)
+        size += len(para)
     if current:
         chunks.append("\n\n".join(current))
     return tuple(
         DocumentElement(
-            source_id, f"fulltext:{i+1}", Modality.TEXT, f"full text chunk {i+1}", chunk,
-            metadata={"fulltext": True, "content_sha256": hashlib.sha256(chunk.encode()).hexdigest()},
+            source_id,
+            f"fulltext:{i + 1}",
+            Modality.TEXT,
+            f"full text chunk {i + 1}",
+            chunk,
+            metadata={
+                "fulltext": True,
+                "content_sha256": hashlib.sha256(chunk.encode()).hexdigest(),
+            },
         )
         for i, chunk in enumerate(chunks)
     )

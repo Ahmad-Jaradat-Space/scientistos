@@ -21,7 +21,9 @@ class DatasetManifest:
     metadata: dict[str, object] = field(default_factory=dict)
 
 
-def manifest_dataset(path: str | Path, *, role: str = "analysis_input", sensitive: bool = False) -> DatasetManifest:
+def manifest_dataset(
+    path: str | Path, *, role: str = "analysis_input", sensitive: bool = False
+) -> DatasetManifest:
     p = Path(path)
     if not p.is_file():
         raise FileNotFoundError(p)

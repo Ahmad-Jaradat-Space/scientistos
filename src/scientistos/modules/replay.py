@@ -77,7 +77,10 @@ def build_replay_package(
     with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for path, relative in sorted(resolved, key=lambda x: x[1]):
             archive.write(path, f"artifacts/{relative}")
-        archive.writestr("replay_manifest.json", json.dumps(asdict(manifest), indent=2, sort_keys=True, default=str) + "\n")
+        archive.writestr(
+            "replay_manifest.json",
+            json.dumps(asdict(manifest), indent=2, sort_keys=True, default=str) + "\n",
+        )
         archive.writestr("replay_manifest.sha256", manifest.digest + "\n")
     return manifest
 
@@ -92,7 +95,9 @@ def verify_replay_package(path: str | Path) -> tuple[bool, tuple[str, ...]]:
         expected = archive.read("replay_manifest.sha256").decode().strip()
         payload = json.loads(raw)
         # Digest is over the semantic manifest object, independent of pretty-print whitespace.
-        actual = hashlib.sha256(json.dumps(payload, sort_keys=True, default=str, separators=(",", ":")).encode()).hexdigest()
+        actual = hashlib.sha256(
+            json.dumps(payload, sort_keys=True, default=str, separators=(",", ":")).encode()
+        ).hexdigest()
         if actual != expected:
             issues.append("replay manifest digest mismatch")
         for item in payload.get("artifacts", []):

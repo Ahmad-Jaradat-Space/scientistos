@@ -32,10 +32,16 @@ class ResearchBranch:
             raise ValueError("expected_cost must be non-negative")
 
 
-def branch_priority(branch: ResearchBranch, *, total_attempts: int, exploration: float = 0.15) -> float:
+def branch_priority(
+    branch: ResearchBranch, *, total_attempts: int, exploration: float = 0.15
+) -> float:
     if branch.status != BranchStatus.OPEN:
         return float("-inf")
-    benefit = 0.45 * branch.expected_information_gain + 0.35 * branch.evidence_deficit + 0.20 * branch.novelty_potential
+    benefit = (
+        0.45 * branch.expected_information_gain
+        + 0.35 * branch.evidence_deficit
+        + 0.20 * branch.novelty_potential
+    )
     cost = max(0.05, branch.expected_cost)
     explore = exploration * math.sqrt(math.log(total_attempts + 2) / (branch.attempts + 1))
     return benefit / cost + explore

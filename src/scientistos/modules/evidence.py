@@ -114,7 +114,9 @@ class ConservativeLexicalVerifier:
             rationale = "passage has too little lexical alignment with the claim"
         else:
             label = SupportLabel.INSUFFICIENT
-            rationale = "lexically relevant, but semantic entailment requires an independent verifier"
+            rationale = (
+                "lexically relevant, but semantic entailment requires an independent verifier"
+            )
         if numerical is False:
             rationale += "; numeric tokens do not agree"
         return VerificationDecision(
@@ -141,7 +143,9 @@ class EvidenceBundle:
 
     @property
     def contradictory(self) -> bool:
-        return any(d.label == SupportLabel.CONTRADICTS and d.entailment >= 0.55 for d in self.decisions)
+        return any(
+            d.label == SupportLabel.CONTRADICTS and d.entailment >= 0.55 for d in self.decisions
+        )
 
     @property
     def coverage(self) -> float:
@@ -160,7 +164,9 @@ class EvidenceBundle:
         return min(best, 0.5 + 0.5 * diversity)
 
 
-def verify_bundle(claim: str, passages: list[EvidencePassage], verifier: ClaimVerifier) -> EvidenceBundle:
+def verify_bundle(
+    claim: str, passages: list[EvidencePassage], verifier: ClaimVerifier
+) -> EvidenceBundle:
     return EvidenceBundle(
         claim=claim,
         passages=tuple(passages),
@@ -250,7 +256,9 @@ class IndependentVerificationPanel:
     async def verify(self, claim: str, passage: EvidencePassage) -> VerificationPanelResult:
         import asyncio as _asyncio
 
-        judgments = tuple(await _asyncio.gather(*(v.verify(claim, passage) for v in self.verifiers)))
+        judgments = tuple(
+            await _asyncio.gather(*(v.verify(claim, passage) for v in self.verifiers))
+        )
         decisions = [j.decision for j in judgments]
         labels = {d.label for d in decisions}
         agreed = len(labels) == 1
@@ -264,7 +272,10 @@ class IndependentVerificationPanel:
             label = SupportLabel.SUPPORTS
         elif all(d.label == SupportLabel.CONTRADICTS and d.entailment >= 0.55 for d in decisions):
             label = SupportLabel.CONTRADICTS
-        elif labels <= {SupportLabel.SUPPORTS, SupportLabel.CONTRADICTS, SupportLabel.MIXED} and len(labels) > 1:
+        elif (
+            labels <= {SupportLabel.SUPPORTS, SupportLabel.CONTRADICTS, SupportLabel.MIXED}
+            and len(labels) > 1
+        ):
             label = SupportLabel.MIXED
         else:
             label = SupportLabel.INSUFFICIENT
@@ -304,11 +315,20 @@ def _strict_json_object(raw: str) -> dict[str, object]:
         raise ValueError("semantic verifier returned invalid JSON") from exc
     if not isinstance(payload, dict):
         raise ValueError("semantic verifier must return one JSON object")
-    required = {"label", "relevance", "entailment", "scope_match", "numerical_agreement", "rationale"}
+    required = {
+        "label",
+        "relevance",
+        "entailment",
+        "scope_match",
+        "numerical_agreement",
+        "rationale",
+    }
     missing = required - payload.keys()
     extra = payload.keys() - required
     if missing or extra:
-        raise ValueError(f"semantic verifier JSON contract mismatch; missing={sorted(missing)}, extra={sorted(extra)}")
+        raise ValueError(
+            f"semantic verifier JSON contract mismatch; missing={sorted(missing)}, extra={sorted(extra)}"
+        )
     return payload
 
 

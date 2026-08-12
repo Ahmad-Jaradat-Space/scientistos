@@ -143,7 +143,9 @@ class ContextualScientificRetriever:
             candidate = next((h for h in ranked if h.element.modality == modality), None)
             if candidate is not None and candidate not in selected:
                 selected.append(candidate)
-                source_counts[candidate.element.source_id] = source_counts.get(candidate.element.source_id, 0) + 1
+                source_counts[candidate.element.source_id] = (
+                    source_counts.get(candidate.element.source_id, 0) + 1
+                )
         for hit in ranked:
             if len(selected) >= limit:
                 break

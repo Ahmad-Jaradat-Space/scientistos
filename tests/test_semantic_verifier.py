@@ -42,7 +42,9 @@ def test_cross_family_panel_fail_closed():
 def test_disagreement_becomes_mixed_or_insufficient():
     a = StructuredModelClaimVerifier(MockProvider(response("supports")), route("a", "fam-a"))
     b = StructuredModelClaimVerifier(MockProvider(response("contradicts")), route("b", "fam-b"))
-    result = asyncio.run(IndependentVerificationPanel([a, b]).verify("x", EvidencePassage("s", "p1", "x")))
+    result = asyncio.run(
+        IndependentVerificationPanel([a, b]).verify("x", EvidencePassage("s", "p1", "x"))
+    )
     assert result.final.label == SupportLabel.MIXED
     assert result.divergence
 
@@ -55,6 +57,8 @@ def test_same_family_panel_rejected():
 
 
 def test_bad_json_contract_rejected():
-    verifier = StructuredModelClaimVerifier(MockProvider('{"label":"supports"}'), route("a", "fam-a"))
+    verifier = StructuredModelClaimVerifier(
+        MockProvider('{"label":"supports"}'), route("a", "fam-a")
+    )
     with pytest.raises(ValueError):
         asyncio.run(verifier.verify("x", EvidencePassage("s", "p1", "x")))

@@ -36,15 +36,45 @@ class VictoryCell:
 
 
 MISSION: tuple[VictoryCriterion, ...] = (
-    VictoryCriterion("experiment_search", "strongest ResearchGym/AIRS baseline", ("researchgym", "airs_bench")),
-    VictoryCriterion("literature_retrieval", "PaperQA2", ("autoresearchbench", "astabench_literature")),
-    VictoryCriterion("multimodal_rag", "PaperQA2/MRAG leader", ("chart_mrag", "unidoc_bench", "papermind")),
-    VictoryCriterion("statistical_breadth", "Open Scholar + expert scripts", ("astabench_analysis", "seeded_statistics"), noninferiority_margin=0.0, require_superiority=False),
-    VictoryCriterion("causal_inference", "CausalGame causal-agent leader", ("causalgame", "seeded_causal")),
-    VictoryCriterion("manuscript_generation", "PaperOrchestra", ("paperwritingbench",), require_blind_adjudication=True),
-    VictoryCriterion("peer_review", "ARS/ReviewGrounder/R3", ("reviewbench",), require_blind_adjudication=True),
-    VictoryCriterion("figure_generation", "PaperBanana", ("paperbanana_bench", "fepbench"), require_blind_adjudication=True),
-    VictoryCriterion("autonomous_discovery", "AI Scientist-v2/Robin", ("researchclawbench", "researchgym", "sciagentarena")),
+    VictoryCriterion(
+        "experiment_search", "strongest ResearchGym/AIRS baseline", ("researchgym", "airs_bench")
+    ),
+    VictoryCriterion(
+        "literature_retrieval", "PaperQA2", ("autoresearchbench", "astabench_literature")
+    ),
+    VictoryCriterion(
+        "multimodal_rag", "PaperQA2/MRAG leader", ("chart_mrag", "unidoc_bench", "papermind")
+    ),
+    VictoryCriterion(
+        "statistical_breadth",
+        "Open Scholar + expert scripts",
+        ("astabench_analysis", "seeded_statistics"),
+        noninferiority_margin=0.0,
+        require_superiority=False,
+    ),
+    VictoryCriterion(
+        "causal_inference", "CausalGame causal-agent leader", ("causalgame", "seeded_causal")
+    ),
+    VictoryCriterion(
+        "manuscript_generation",
+        "PaperOrchestra",
+        ("paperwritingbench",),
+        require_blind_adjudication=True,
+    ),
+    VictoryCriterion(
+        "peer_review", "ARS/ReviewGrounder/R3", ("reviewbench",), require_blind_adjudication=True
+    ),
+    VictoryCriterion(
+        "figure_generation",
+        "PaperBanana",
+        ("paperbanana_bench", "fepbench"),
+        require_blind_adjudication=True,
+    ),
+    VictoryCriterion(
+        "autonomous_discovery",
+        "AI Scientist-v2/Robin",
+        ("researchclawbench", "researchgym", "sciagentarena"),
+    ),
 )
 
 
@@ -52,12 +82,18 @@ def _find_pairs(
     records: Sequence[ExternalBenchmarkRecord], capability: str, benchmark: str
 ) -> list[tuple[ExternalBenchmarkRecord, ExternalBenchmarkRecord]]:
     treatments = [
-        r for r in records
-        if r.capability == capability and r.benchmark == benchmark and r.scaffold.casefold() == "scientistos"
+        r
+        for r in records
+        if r.capability == capability
+        and r.benchmark == benchmark
+        and r.scaffold.casefold() == "scientistos"
     ]
     controls = [
-        r for r in records
-        if r.capability == capability and r.benchmark == benchmark and r.scaffold.casefold() != "scientistos"
+        r
+        for r in records
+        if r.capability == capability
+        and r.benchmark == benchmark
+        and r.scaffold.casefold() != "scientistos"
     ]
     pairs: list[tuple[ExternalBenchmarkRecord, ExternalBenchmarkRecord]] = []
     for t in treatments:
@@ -80,7 +116,9 @@ def evaluate_victory_cell(
     records: Sequence[ExternalBenchmarkRecord],
 ) -> VictoryCell:
     if not engineering_ready:
-        return VictoryCell(criterion, False, VictoryState.BLOCKED, (), ("engineering gate not ready",))
+        return VictoryCell(
+            criterion, False, VictoryState.BLOCKED, (), ("engineering gate not ready",)
+        )
 
     comparisons: list[PairedParityResult] = []
     blockers: list[str] = []
@@ -91,7 +129,9 @@ def evaluate_victory_cell(
             continue
         benchmark_results: list[PairedParityResult] = []
         for t, c in pairs:
-            if criterion.require_blind_adjudication and not (t.blind_adjudication and c.blind_adjudication):
+            if criterion.require_blind_adjudication and not (
+                t.blind_adjudication and c.blind_adjudication
+            ):
                 continue
             try:
                 result = paired_parity(

@@ -12,16 +12,23 @@ class ClaimPolicy:
     causal_claim_minimum: EvidenceLevel = EvidenceLevel.E4
 
     def can_write_as_fact(self, claim: ClaimRecord) -> bool:
-        return claim.level.rank >= EvidenceLevel.E1.rank and bool(claim.evidence_ids or claim.result_ids)
+        return claim.level.rank >= EvidenceLevel.E1.rank and bool(
+            claim.evidence_ids or claim.result_ids
+        )
 
     def can_place_in_abstract(self, claim: ClaimRecord) -> bool:
         return claim.level.rank >= self.abstract_minimum.rank and self.can_write_as_fact(claim)
 
     def can_make_strong_conclusion(self, claim: ClaimRecord) -> bool:
-        return claim.level.rank >= self.strong_conclusion_minimum.rank and self.can_write_as_fact(claim)
+        return claim.level.rank >= self.strong_conclusion_minimum.rank and self.can_write_as_fact(
+            claim
+        )
 
     def causal_level_is_valid(self, claim: ClaimRecord) -> bool:
-        return claim.claim_type != ClaimType.CAUSAL or claim.level.rank >= self.causal_claim_minimum.rank
+        return (
+            claim.claim_type != ClaimType.CAUSAL
+            or claim.level.rank >= self.causal_claim_minimum.rank
+        )
 
 
 def derive_evidence_level(

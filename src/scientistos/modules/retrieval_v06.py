@@ -100,7 +100,9 @@ class ScientificQueryExpander:
 class ReciprocalRankFusionRetriever:
     """Multi-view retrieval with weighted RRF, source/modality diversity and near-duplicate suppression."""
 
-    def __init__(self, retriever: SemanticHybridRetriever, *, expander: ScientificQueryExpander | None = None) -> None:
+    def __init__(
+        self, retriever: SemanticHybridRetriever, *, expander: ScientificQueryExpander | None = None
+    ) -> None:
         self.retriever = retriever
         self.expander = expander or ScientificQueryExpander()
 
@@ -116,15 +118,28 @@ class ReciprocalRankFusionRetriever:
         source_cap: int = 5,
     ) -> DeepRetrievalResult:
         views = await self.expander.expand(query)
-        results = await asyncio.gather(*[
-            self.retriever.retrieve(v.query, limit=per_view, candidate_pool=max(per_view * 2, 40), required_modalities=tuple(required_modalities))
-            for v in views
-        ])
+        results = await asyncio.gather(
+            *[
+                self.retriever.retrieve(
+                    v.query,
+                    limit=per_view,
+                    candidate_pool=max(per_view * 2, 40),
+                    required_modalities=tuple(required_modalities),
+                )
+                for v in views
+            ]
+        )
         fused: defaultdict[str, float] = defaultdict(float)
         ranks: defaultdict[str, list[int]] = defaultdict(list)
         kinds: defaultdict[str, set[str]] = defaultdict(set)
         by_id: dict[str, DocumentElement] = {}
-        weights = {"original": 1.25, "facet": 1.0, "hyde": 0.85, "contradiction": 1.10, "numeric": 1.05}
+        weights = {
+            "original": 1.25,
+            "facet": 1.0,
+            "hyde": 0.85,
+            "contradiction": 1.10,
+            "numeric": 1.05,
+        }
         for view, result in zip(views, results, strict=True):
             w = weights.get(view.kind, 1.0)
             for rank, hit in enumerate(result.hits, 1):
@@ -144,7 +159,9 @@ class ReciprocalRankFusionRetriever:
             for eid in ordered:
                 e = by_id[eid]
                 if e.modality == m and source_counts[e.source_id] < source_cap:
-                    selected.append(FusedHit(e, fused[eid], tuple(ranks[eid]), tuple(sorted(kinds[eid]))))
+                    selected.append(
+                        FusedHit(e, fused[eid], tuple(ranks[eid]), tuple(sorted(kinds[eid])))
+                    )
                     source_counts[e.source_id] += 1
                     break
 
@@ -178,10 +195,19 @@ class ReciprocalRankFusionRetriever:
             warnings.append("one or more required modalities could not be retrieved")
         return DeepRetrievalResult(
             tuple(selected),
-            RetrievalAudit(views, len(source_counts), dict(counts), duplicate_suppressed, norm_entropy, tuple(warnings)),
+            RetrievalAudit(
+                views,
+                len(source_counts),
+                dict(counts),
+                duplicate_suppressed,
+                norm_entropy,
+                tuple(warnings),
+            ),
         )
 
 
 def retrieval_fingerprint(result: DeepRetrievalResult) -> str:
-    payload = [(h.element.element_id, round(h.score, 12), h.ranks, h.query_kinds) for h in result.hits]
+    payload = [
+        (h.element.element_id, round(h.score, 12), h.ranks, h.query_kinds) for h in result.hits
+    ]
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()

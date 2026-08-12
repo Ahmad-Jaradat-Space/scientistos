@@ -156,7 +156,9 @@ class MultimodalFusionRetriever:
         return EvidenceBundle(
             query=query,
             hits=hits,
-            modality_coverage=tuple(sorted({h.element.modality for h in hits}, key=lambda x: x.value)),
+            modality_coverage=tuple(
+                sorted({h.element.modality for h in hits}, key=lambda x: x.value)
+            ),
             source_coverage=len({h.element.source_id for h in hits}),
         )
 

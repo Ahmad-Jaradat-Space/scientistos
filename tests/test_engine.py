@@ -41,9 +41,13 @@ def test_e1_claim_requires_verified_evidence(tmp_path):
     source = engine.add_source(SourceRecord(title="P"))
     ev = engine.add_evidence(source.id, "p1", "x", "x", 0.8, 0.9)
     with pytest.raises(ValueError):
-        engine.register_claim("supported?", level=EvidenceLevel.E1, confidence=0.8, evidence_ids=[ev.id])
+        engine.register_claim(
+            "supported?", level=EvidenceLevel.E1, confidence=0.8, evidence_ids=[ev.id]
+        )
     ev2 = verified_evidence(engine)
-    claim = engine.register_claim("supported", level=EvidenceLevel.E1, confidence=0.8, evidence_ids=[ev2.id])
+    claim = engine.register_claim(
+        "supported", level=EvidenceLevel.E1, confidence=0.8, evidence_ids=[ev2.id]
+    )
     assert claim.evidence_ids == [ev2.id]
 
 
@@ -51,10 +55,18 @@ def test_e4_requires_independent_reproduction(tmp_path):
     engine = ResearchEngine(tmp_path / "research.db")
     rq = engine.start("Q?")
     hyp = engine.register_hypothesis(rq.id, "H", ["P"])
-    exp1 = engine.register_experiment(ExperimentSpec(title="E1", hypothesis_id=hyp.id, design="test"))
-    exp2 = engine.register_experiment(ExperimentSpec(title="E2", hypothesis_id=hyp.id, design="replicate"))
-    r1 = engine.record_result(ResultRecord(experiment_id=exp1.id, statement="R", uncertainty={"ci": [1, 2]}))
-    r2 = engine.record_result(ResultRecord(experiment_id=exp2.id, statement="R2", uncertainty={"ci": [1, 2]}))
+    exp1 = engine.register_experiment(
+        ExperimentSpec(title="E1", hypothesis_id=hyp.id, design="test")
+    )
+    exp2 = engine.register_experiment(
+        ExperimentSpec(title="E2", hypothesis_id=hyp.id, design="replicate")
+    )
+    r1 = engine.record_result(
+        ResultRecord(experiment_id=exp1.id, statement="R", uncertainty={"ci": [1, 2]})
+    )
+    r2 = engine.record_result(
+        ResultRecord(experiment_id=exp2.id, statement="R2", uncertainty={"ci": [1, 2]})
+    )
     with pytest.raises(ValueError):
         engine.register_claim("C", level=EvidenceLevel.E4, confidence=0.9, result_ids=[r1.id])
     engine.record_reproduction(

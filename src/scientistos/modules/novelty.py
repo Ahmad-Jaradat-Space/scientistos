@@ -30,7 +30,9 @@ class NoveltyAssessment:
     weaknesses: tuple[str, ...]
 
 
-def assess_novelty(candidates: list[PriorArtCandidate], search_coverage: float) -> NoveltyAssessment:
+def assess_novelty(
+    candidates: list[PriorArtCandidate], search_coverage: float
+) -> NoveltyAssessment:
     """Conservative novelty score from verified prior-art relations.
 
     The score is intentionally bounded by search coverage. No search can prove global novelty.
