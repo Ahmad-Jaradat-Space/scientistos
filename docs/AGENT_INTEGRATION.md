@@ -31,12 +31,27 @@ reporting.
 `AGENTS.md` holds the operating contract. Codex reads it natively. Claude Code reads `CLAUDE.md`,
 which imports it with `@AGENTS.md` so there is one source of truth.
 
-Claude Code additionally loads three skills from `.claude/skills/`, which trigger on research work
-without being named:
+Three skills follow the Agent Skills SKILL.md standard, so the same files work in both clients:
 
-- `research-graph` for the CLI and the graph lifecycle
+- `research-graph` for the CLI, the MCP tools and the graph lifecycle
 - `evidence-first-claims` for the evidence ladder and the Scientist/Auditor split
 - `research-integrity-gate` for gate failures and their correct repairs
+
+They activate implicitly from their `description`, so neither client needs to be told to use them.
+
+| Client | Discovery |
+|---|---|
+| Claude Code | reads `.claude/skills/` from the repo automatically |
+| Codex | only auto-discovers `$CODEX_HOME/skills` (default `~/.codex/skills`), which is global |
+
+`sh scripts/install-skills.sh` symlinks the three into the Codex skills directory, so both clients
+read the same `SKILL.md` and the copies cannot drift. `--uninstall` removes the links. Because the
+Codex install is global rather than per-repo, each description names ScientistOS explicitly and
+states when the skill should not fire.
+
+`tests/test_skills.py` enforces the parts of the standard both clients validate: YAML frontmatter,
+a name matching the directory, a non-empty description within the 1024-character limit, and no
+unexpected frontmatter keys. A malformed SKILL.md otherwise fails silently at load time.
 
 ## 3. Gates
 

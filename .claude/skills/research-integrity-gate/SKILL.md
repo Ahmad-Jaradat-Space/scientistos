@@ -1,6 +1,6 @@
 ---
 name: research-integrity-gate
-description: Diagnose and repair failures of the ScientistOS integrity gate, the provenance chain, and replay verification. Use when `science integrity` or `science verify-store` or `science verify-replay` fails, when the Stop hook blocks the session with a graph integrity failure, before handing research off to anyone, and before treating a result as final. Triggers include "integrity check failed", "the hook is blocking me", "blocking finding", "graph digest", "provenance chain broken", "claim has no lineage", "evidence not verified", "verify the replay package", "is this research ready to share".
+description: Diagnose and repair a failing ScientistOS integrity gate, provenance chain, or replay verification. Use when `science integrity`, `verify-store` or `verify-replay` fails, when the Claude Code Stop hook or the git pre-commit hook blocks on a broken research graph, before handing research to anyone, and before treating a result as final. Triggers include "integrity check failed", "the hook is blocking me", "blocking finding", "graph digest", "provenance chain broken", "claim has no lineage", "evidence not verified", "verify the replay package", "is this research ready to share". It only ever repairs graphs; never use it to weaken or bypass a check. Not for general CI, lint or test failures.
 ---
 
 # The integrity gate

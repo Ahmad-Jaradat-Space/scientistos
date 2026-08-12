@@ -25,6 +25,10 @@ evidence-ladder contract failures as readable errors instead of stack traces.
 
 Use the `science` CLI for literature search, corpus indexing and reporting.
 
+Three skills cover this work and activate on their own: `research-graph`, `evidence-first-claims`
+and `research-integrity-gate`. Claude Code reads them from `.claude/skills/`. For Codex, run
+`sh scripts/install-skills.sh` once to link them into `~/.codex/skills`.
+
 Two deterministic gates run `science integrity`: a Claude Code `Stop` hook, and a git
 `pre-commit` hook installed by `sh scripts/install-git-hooks.sh`. Neither may be weakened to
 make a result pass. Repair the graph instead.

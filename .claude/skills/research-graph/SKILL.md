@@ -1,6 +1,6 @@
 ---
 name: research-graph
-description: Run the ScientistOS `science` CLI to drive the research graph in research.db. Use whenever work touches a research question, literature or paper search, a scientific corpus, an experiment, a result, or a manuscript. Triggers include "start a research question", "search the literature", "find papers on", "what does the literature say", "index this paper/PDF", "what depends on this claim", "show the research status", "export the graph", "make this reproducible", "package this run for replay". Also use before writing any scientific conclusion, so the conclusion has graph lineage instead of only chat history.
+description: Drive a ScientistOS research graph (research.db) using the `science` CLI and the scientistos MCP tools. Use when work touches a research question, literature or paper search, a scientific corpus, an experiment, a result, or a manuscript, and before writing any scientific conclusion so it has graph lineage rather than only chat history. Triggers include "start a research question", "search the literature", "find papers on", "what does the literature say", "index this paper/PDF", "what depends on this claim", "show the research status", "export the graph", "package this run for replay". Do not use for ordinary software tasks, general web research, or any project without a ScientistOS research graph.
 ---
 
 # Running the research graph

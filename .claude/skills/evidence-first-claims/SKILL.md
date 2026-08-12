@@ -1,6 +1,6 @@
 ---
 name: evidence-first-claims
-description: Record sources, evidence, hypotheses, results and claims in the ScientistOS graph at an evidence level the lineage actually supports, and split work between the Scientist and Auditor roles. Use whenever you are about to assert a scientific finding, cite a paper, say something "shows" or "causes" or "improves" something, promote a claim, write an abstract or results section, or review someone else's conclusion. Triggers include "record this finding", "add this evidence", "is this claim supported", "can we say X causes Y", "write up the results", "audit this conclusion", "what level is this claim", "check for confounding or leakage".
+description: Record sources, evidence, hypotheses, results and claims in a ScientistOS research graph at the E0-E5 evidence level the lineage actually supports, and split work between the Scientist and Auditor roles. Use before asserting any scientific finding, citing a paper, or saying something "shows" or "causes" or "improves" something, and when promoting a claim, writing an abstract or results section, or auditing someone else's conclusion. Triggers include "record this finding", "add this evidence", "is this claim supported", "can we say X causes Y", "write up the results", "what level is this claim", "check for confounding or leakage". Do not use for non-scientific assertions or projects without a ScientistOS research graph.
 ---
 
 # Evidence-first claims
