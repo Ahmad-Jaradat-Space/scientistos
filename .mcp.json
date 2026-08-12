@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "scientistos": {
+      "command": ".venv/bin/science-mcp",
+      "args": [],
+      "env": {}
+    }
+  }
+}

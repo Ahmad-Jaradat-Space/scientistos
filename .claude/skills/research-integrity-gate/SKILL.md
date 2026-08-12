@@ -15,8 +15,15 @@ broken graph.
 .venv/bin/science verify-replay <package.zip>
 ```
 
-The hook lives at `.claude/hooks/research_integrity.py` and runs `integrity` against every
-`*.db` in the project. If it blocks, its stderr contains the findings table.
+Two gates run the same check:
+
+- `.claude/hooks/research_integrity.py` on `Stop`, so a Claude Code session cannot end on a
+  broken graph. If it blocks, its stderr contains the findings table.
+- `.git/hooks/pre-commit`, so no client can commit on a broken graph. Installed by
+  `sh scripts/install-git-hooks.sh`.
+
+Both check every `*.db` in the project and skip `*.corpus.db`. The `research_integrity` and
+`research_verify_store` MCP tools run the same audits and return structured findings.
 
 ## The one rule
 

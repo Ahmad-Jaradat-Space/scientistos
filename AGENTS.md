@@ -14,5 +14,20 @@ Propose alternatives, predictions and discriminating experiments. Mark assumptio
 ## When acting as Auditor
 Try to falsify rather than improve. Check leakage, confounding, selection, measurement, misspecification, multiplicity, coding defects, identifiability and null behavior. For important computational results, demand an independent replay or reproduction.
 
+## Tooling
+
+Prefer the `scientistos` MCP tools for graph writes. They validate arguments and return the
+evidence-ladder contract failures as readable errors instead of stack traces.
+
+- Claude Code loads them from `.mcp.json`.
+- Codex loads them from `[mcp_servers.scientistos]` in `~/.codex/config.toml`.
+- Any other client: run `.venv/bin/science-mcp`, a stdio JSON-RPC MCP server.
+
+Use the `science` CLI for literature search, corpus indexing and reporting.
+
+Two deterministic gates run `science integrity`: a Claude Code `Stop` hook, and a git
+`pre-commit` hook installed by `sh scripts/install-git-hooks.sh`. Neither may be weakened to
+make a result pass. Repair the graph instead.
+
 ## Code changes
 A scientific behavior change needs a regression test or benchmark plan. Prefer typed state and deterministic validators over additional prompt prose or permanent agents.

@@ -37,6 +37,7 @@ dev = ["pytest>=8", "pytest-asyncio>=0.24", "pytest-cov>=5", "ruff>=0.6", "mypy>
 
 [project.scripts]
 science = "scientistos.cli:app"
+science-mcp = "scientistos.mcp_server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

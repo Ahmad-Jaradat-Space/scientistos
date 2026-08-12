@@ -47,6 +47,12 @@ The repository has moved beyond the original contracts-only prototype. The curre
 - bounded typed-state context materialization for long-horizon research;
 - physical experiment plan/observation contracts with external human-authorized actuation boundaries.
 
+## Using it from a coding agent
+
+`science-mcp` exposes the graph as typed MCP tools, so Claude Code, Codex or any other MCP client
+can record evidence and claims without bypassing the evidence-ladder contracts. Deterministic
+integrity gates run on session stop and on commit. See `docs/AGENT_INTEGRATION.md`.
+
 Run the test suite to see the current invariant count rather than trusting this README:
 
 ```bash

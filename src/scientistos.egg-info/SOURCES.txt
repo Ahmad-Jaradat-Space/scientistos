@@ -4,6 +4,7 @@ pyproject.toml
 src/scientistos/__init__.py
 src/scientistos/cli.py
 src/scientistos/engine.py
+src/scientistos/mcp_server.py
 src/scientistos/models.py
 src/scientistos/policy.py
 src/scientistos/store.py
@@ -188,6 +189,7 @@ tests/test_manuscript.py
 tests/test_manuscript_agent_v03.py
 tests/test_manuscript_pipeline_v03.py
 tests/test_manuscript_v05.py
+tests/test_mcp_server.py
 tests/test_methods_registry_v03.py
 tests/test_methods_registry_v06.py
 tests/test_multihop_rag_v05.py

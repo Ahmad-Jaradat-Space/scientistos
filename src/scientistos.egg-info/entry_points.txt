@@ -1,2 +1,3 @@
 [console_scripts]
 science = scientistos.cli:app
+science-mcp = scientistos.mcp_server:main

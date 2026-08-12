@@ -8,6 +8,11 @@ description: Run the ScientistOS `science` CLI to drive the research graph in re
 The graph is the scientific state. Chat is not. Anything you conclude should be traceable
 to nodes in `research.db`, or it does not count yet.
 
+**Prefer the MCP tools when they cover what you need.** `research_status`, `research_list_nodes`,
+`research_impact`, `research_integrity`, `research_verify_store`, `corpus_search` and
+`evidence_prefilter` all exist as typed tools, and they validate arguments for you. Use the CLI
+below for literature search, corpus indexing and anything the tools do not cover.
+
 Binary: `.venv/bin/science`. Do not assume `science` is on PATH.
 Default graph: `research.db`. Default corpus: `research.corpus.db`. Override with `--db` / `--corpus`.
 

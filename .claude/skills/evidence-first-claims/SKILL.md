@@ -8,7 +8,10 @@ description: Record sources, evidence, hypotheses, results and claims in the Sci
 A claim is only as strong as the lineage attached to it. The engine enforces this in code,
 so an unsupported claim raises `ValueError` rather than quietly passing.
 
-The CLI has no command for evidence or claims. Use the Python API through `.venv/bin/python`.
+The CLI has no command for evidence or claims. Use the MCP tools `add_source`, `add_evidence`,
+`register_hypothesis`, `add_assumption` and `register_claim`. They validate arguments and return
+contract failures as readable errors. The Python API below is the fallback when the tools are
+unavailable or you need something they do not expose.
 
 ## The evidence ladder
 

@@ -16,6 +16,23 @@ The package is installed in a local virtualenv. Use it directly, do not assume `
 
 If `.venv` is missing, recreate it with `python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'`.
 
+## How to reach the graph
+
+Three routes, in order of preference:
+
+1. **MCP tools** (`research_status`, `add_source`, `add_evidence`, `register_claim`, `research_integrity`, ...).
+   Configured in `.mcp.json`. These are typed and validated, and a contract failure comes back
+   as a readable tool error. Prefer them for anything that writes to the graph.
+2. **The `science` CLI** for literature search, corpus indexing and reporting.
+3. **The Python API** (`ResearchEngine`) for anything the first two do not cover.
+
+## Gates
+
+- `Stop` hook (`.claude/hooks/research_integrity.py`) blocks ending a session on a broken graph.
+- `pre-commit` hook blocks committing on a broken graph. Install with `sh scripts/install-git-hooks.sh`.
+
+Both run `science integrity`. Repair the graph, never the check.
+
 ## Skills
 
 Three project skills cover research work. They activate on their own, but you can read them directly:
