@@ -143,6 +143,23 @@ a cross-model panel does.
   `science capabilities` prints the baselines, benchmarks and release gate for each capability.
 - Not a way to make weak evidence look strong. Every mechanism here points the other way.
 
+## Works with
+
+ScientistOS is standalone. It needs no other tool and makes no assumptions about
+where your evidence comes from.
+
+It does pair naturally with a hypothesis generator, because the two halves are
+complementary: one proposes candidate ideas, the other decides what you are
+allowed to claim from them.
+
+| | |
+|---|---|
+| [co-scientist-plugin](https://github.com/Ahmad-Jaradat-Space/co-scientist-plugin) | Runs a multi-agent research engine from your coding agent: generates hypotheses, reviews them, ranks them in an Elo tournament. Its reviews already carry claim, url and excerpt per source, which is the shape this graph ingests. |
+
+The dependency only runs one way. That plugin can feed this graph; nothing here
+depends on it, and ScientistOS keeps working with no research engine installed
+at all.
+
 ## Docs
 
 | | |
