@@ -1,240 +1,171 @@
 # ScientistOS
 
-**Evidence-first infrastructure for agent-assisted computational science.**
+**Stop your coding agent from inventing science.**
 
-ScientistOS is not a "many agents write a paper" framework. It treats scientific work as a typed,
-auditable graph of questions, sources, evidence, hypotheses, assumptions, experiments, run manifests,
-results, reproductions, claims, figures, reviews, and human decisions.
+ScientistOS is a set of agent skills plus a small engine that keeps research claims tied to
+verifiable evidence. Your agent can only say "X causes Y" once the lineage in the graph actually
+supports it. If the evidence is not there, the write fails. Works with Claude Code and Codex.
 
-Two persistent reasoning authorities operate on that graph:
+[![CI](https://github.com/Ahmad-Jaradat-Space/scientistos/actions/workflows/ci.yml/badge.svg)](https://github.com/Ahmad-Jaradat-Space/scientistos/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-8A63D2.svg)](#install)
+[![Codex](https://img.shields.io/badge/Codex-skills-000000.svg)](#install)
 
-1. **Scientist** proposes hypotheses, designs analyses, writes approved computational code, and synthesizes.
-2. **Auditor** attacks assumptions, verifies evidence, reproduces results, and blocks unsupported promotion.
+---
 
-Everything else is a deterministic module, tool adapter, temporary specialist context, or benchmark.
+## Install
 
-## What v0.6 implements
+**Claude Code**, as a plugin:
 
-The repository has moved beyond the original contracts-only prototype. The current build includes:
-
-- immutable SQLite scientific graph with hash-chained provenance and graph snapshots;
-- E0-E5 evidence ladder with fail-closed claim promotion;
-- explicit counter-evidence edges and downstream impact tracing;
-- Semantic Scholar, OpenAlex and Crossref literature adapters;
-- reproducible frozen literature-search caching;
-- breadth-oriented search planning plus citation-neighborhood expansion;
-- local FTS5 scientific corpus for text, Markdown, LaTeX, CSV, JSON and optional PDF ingestion;
-- prompt-injection isolation for retrieved scientific text;
-- deterministic lexical evidence pre-filter that is *forbidden* from certifying semantic entailment;
-- strict JSON semantic evidence verification with independent cross-model-family panels;
-- facet-aware prior-art novelty graph with novelty confidence bounded by measured search-coverage proxies;
-- falsification probes for confounding, selection, leakage, measurement, misspecification,
-  multiplicity, coding defects, identifiability and synthetic-null behavior;
-- diversity-aware hypothesis selection and iterative hypothesis evolution;
-- objective-first evolutionary and UCB-style search for scorable computational tasks;
-- human approval gate before computational experiment execution;
-- Docker sandbox with networking disabled and resource/capability limits;
-- data, code, environment, output and graph digests for reproducibility;
-- allowlisted content-addressed replay-package export and verification;
-- preregistration and statistical-analysis contracts, BH/Bonferroni controls, effect size and
-  deterministic bootstrap utilities;
-- information-gain-per-cost research branch scheduling;
-- graph-backed manuscript rendering with source + locator citation anchors;
-- dynamic review dimensions and cross-family structured review panels;
-- deterministic graph integrity gate including retraction, evidence, uncertainty, figure and
-  provenance checks;
-- benchmark registry, sandbox measurement records, and paired scaffold comparison contracts;
-- bounded typed-state context materialization for long-horizon research;
-- physical experiment plan/observation contracts with external human-authorized actuation boundaries.
-
-## Using it from a coding agent
-
-`science-mcp` exposes the graph as typed MCP tools, so Claude Code, Codex or any other MCP client
-can record evidence and claims without bypassing the evidence-ladder contracts. Deterministic
-integrity gates run on session stop and on commit. See `docs/AGENT_INTEGRATION.md`.
-
-Run the test suite to see the current invariant count rather than trusting this README:
-
-```bash
-PYTHONPATH=src pytest -q
+```
+/plugin marketplace add Ahmad-Jaradat-Space/scientistos
+/plugin install scientistos@scientistos
 ```
 
+**Codex**, from a clone:
 
-## v0.6 engineering/victory rule
+```bash
+git clone https://github.com/Ahmad-Jaradat-Space/scientistos
+cd scientistos && sh scripts/install-skills.sh
+```
 
-ScientistOS v0.6 separates engineering readiness from empirical victory. `science engineering-status --strict` must pass before a capability may enter the tournament, and `science victory-status --strict` must exit 0 before the nine-capability mission is complete. Internal tests cannot turn an external victory cell green. See `docs/V06_ENGINEERING_COMPLETE.md`, `docs/V05_VICTORY_LEDGER.md`, and `docs/V05_TOURNAMENT_RUNBOOK.md`.
+Then install the engine the skills drive:
 
-Beyond v0.5, v0.6 adds asynchronous Hyperband scheduling and crash recovery; multi-view RRF/HyDE/contradiction retrieval; version/retraction-aware literature clustering; universal Office/HTML/code ingestion; budgeted agentic RAG; an 80+ method registry; Rosenbaum/SIMEX/selection-bias causal stress tests; whole-manuscript consistency auditing; calibrated review aggregation; figure semantic-diff/editability checks; and robust multi-run superiority statistics.
+```bash
+uv venv && source .venv/bin/activate
+uv pip install -e '.[dev]'
+science init "Does aerosol loading bias VLBI group delay?"
+science status
+```
 
-## Core graph
+That is the whole setup. The skills activate on their own when a task touches a research
+question, a paper search, an experiment, or a scientific conclusion.
+
+## The problem
+
+Ask any coding agent to research something and it will read a few papers, run an analysis, and
+write you a confident paragraph. The paragraph lives in chat. Nothing behind it is checkable.
+Nobody can tell which sentence came from a real source, which came from one noisy run, and which
+the model simply filled in because the sentence needed an ending.
+
+ScientistOS moves the scientific state out of chat and into a typed graph.
+
+| Without | With |
+|---|---|
+| "The literature shows aerosol loading causes delay bias." | A claim node at E1, descriptive, with the source, the page locator, the verbatim excerpt, and a `single site` qualifier attached. |
+| A conclusion you have to take on trust. | A conclusion with a digest you can quote and an audit anyone can rerun. |
+| Contradicting papers get summarized away. | Counter-evidence is stored as an `opposes` edge and blocks a silent overclaim. |
+
+The rule the whole project is built around: **the graph is the scientific state, chat is not.**
+
+## The three skills
+
+| Skill | Triggers on | What it does |
+|---|---|---|
+| **`research-graph`** | "find papers on", "what does the literature say", "index this PDF", "show the research status" | Runs the graph. Search and ingest literature, index a local corpus, trace what depends on a node, export a snapshot, package a run for replay. |
+| **`evidence-first-claims`** | "record this finding", "is this claim supported", "can we say X causes Y", "write up the results" | Records sources, evidence, hypotheses and claims at the evidence level the lineage supports. Splits the Scientist role from the Auditor role. |
+| **`research-integrity-gate`** | "integrity check failed", "the hook is blocking me", "is this ready to share" | Repairs a failing integrity gate, provenance chain, or replay verification. Never weakens a check to get green. |
+
+They activate on their own. You do not have to remember they exist, which is the point.
+
+## The evidence ladder
+
+Enforced in code, not in a prompt. `register_claim` raises rather than quietly passing.
+
+| Level | What the lineage must show |
+|---|---|
+| **E0** | Nothing. Speculation, clearly labelled as such. |
+| **E1** | A real source with a locator and a verified excerpt. |
+| **E2** | An actual result, not just a reading of someone else's. |
+| **E3** | That result carries explicit uncertainty. |
+| **E4** | Every supporting result has an independent reproduction. |
+| **E5** | Two distinct experiments corroborate. |
+
+A causal claim needs E4 or higher. You cannot get to "causes" from three papers and one run.
+The honest answer at that point is "is associated with", and the engine will hold you to it.
+
+The four verification flags on a piece of evidence (`existence`, `locator`, `entailment`,
+`scope_match`) are an assertion that someone actually read the passage. Flipping them to clear a
+gate is the one thing the skills tell an agent never to do.
+
+## What runs underneath
 
 ```text
 ResearchQuestion
    │
    ├── motivates ──────────────> Hypothesis
    │                               │
-   │                               ├── tested_by ──> Experiment
-   │                               │                  │
-   │                               │                  ├── executed_as ─> RunManifest
-   │                               │                  └── produces ───> Result
-   │                               │                                     │
-   │                               │                                     └── reproduced_by ─> Result
+   │                               ├── tested_by ──> Experiment ──> RunManifest ──> Result
    │                               └── challenged_by ─> Audit
    │
 Source <── derived_from ── Evidence ── supports/opposes ──> Claim
                                                              │
                                                              ├── depends_on ─> Assumption
-                                                             ├── visualized_by ─> Figure
                                                              └── appears_in ──> ManuscriptSection
 ```
 
-The **graph is the source of truth**. A manuscript is a rendering of verified graph state, not the
-place where scientific state lives.
+- **An immutable SQLite graph** with a hash-chained event log, so tampering is detectable.
+- **Literature adapters** for Semantic Scholar, OpenAlex and Crossref, with a reproducible cache.
+- **A local FTS5 corpus** for your own PDFs, Markdown, LaTeX, CSV and JSON.
+- **Prompt-injection isolation.** Retrieved paper text is data. It never becomes an instruction.
+- **A Docker sandbox** with networking off and a human approval gate before any experiment runs.
+- **Content-addressed replay packages**, so someone else can reproduce a result without you.
+- **Two deterministic gates** running `science integrity`: a Claude Code `Stop` hook so a session
+  cannot end on a broken graph, and a git pre-commit hook so nothing broken gets committed.
 
-## Evidence ladder
+A manuscript is a rendering of verified graph state. It is not where the state lives.
 
-| Level | Minimum meaning |
+## A short tour
+
+```bash
+science init "Does source structure explain VGOS delay residuals?"
+science query-plan "VGOS source structure group-delay residuals" --facet geodesy
+science lit-ingest "VGOS source structure group-delay residuals" --provider all --limit 25
+science corpus-add src_abc123 papers/smith2024.pdf
+science corpus-search "group delay source structure"
+science evidence-prefilter "source structure increases group-delay bias"
+science integrity        # exits non-zero on a broken graph
+science impact clm_7f2   # what else breaks if this claim is demoted
+```
+
+Two honest limits, stated by the tools themselves. Search tells you a paper exists and nothing
+about whether it supports your claim. The lexical pre-filter shortlists passages for you to read
+and is explicitly forbidden from certifying entailment. Neither one settles support. A person or
+a cross-model panel does.
+
+## What this is not
+
+- Not a "swarm of agents writes you a paper" framework. It is the opposite bet: fewer agents,
+  more typed state, deterministic checks that fail closed.
+- Not a production replacement for PaperQA2, Robin, Co-Scientist or domain specialists.
+  Superiority is a benchmark claim, so it stays unclaimed until direct comparisons are run.
+  `science capabilities` prints the baselines, benchmarks and release gate for each capability.
+- Not a way to make weak evidence look strong. Every mechanism here points the other way.
+
+## Docs
+
+| | |
 |---|---|
-| E0 | idea, hypothesis, or unsupported statement |
-| E1 | source exists, locator exists, and claim-level literature support is verified |
-| E2 | internally observed computational/empirical result |
-| E3 | E2 plus explicit uncertainty/statistical support |
-| E4 | every supporting result independently reproduced from locked provenance |
-| E5 | E4 plus corroboration from at least two distinct experiments/evidence streams |
+| [Agent integration](docs/AGENT_INTEGRATION.md) | MCP tools, hooks, and client setup |
+| [Architecture](docs/ARCHITECTURE.md) | How the graph, engine and modules fit |
+| [Implemented](docs/IMPLEMENTED.md) | Feature-by-feature status |
+| [Threat model](docs/THREAT_MODEL.md) | Injection, sandboxing, trust boundaries |
+| [Evaluation](docs/EVALUATION.md) | Benchmarks and how claims get tested |
+| [Roadmap](docs/ROADMAP.md) | What is next |
 
-Evidence levels are **evidence classes**, not posterior truth probabilities.
+## Contributing
 
-## Install
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). The house rule is
+the same one the software enforces: a scientific behaviour change needs a regression test or a
+benchmark plan, not more prompt prose.
 
 ```bash
-uv venv
-source .venv/bin/activate
 uv pip install -e '.[dev]'
-pytest
+PYTHONPATH=src pytest -q     # 229 tests
+ruff format --check src tests
 ```
 
-Optional extras:
+## License
 
-```bash
-uv pip install -e '.[providers]'   # LiteLLM model routing
-uv pip install -e '.[pdf]'         # local PDF ingestion
-uv pip install -e '.[analysis]'    # numerical/scientific Python stack
-uv pip install -e '.[office]'      # DOCX/XLSX/PPTX/HTML ingestion
-```
-
-## CLI examples
-
-```bash
-science init "Does source structure explain a measurable component of VGOS delay residuals?" --db research.db
-science query-plan "VGOS source structure group-delay residuals" --facet geodesy --facet VLBI
-science lit-search "VGOS source structure group-delay residuals" --provider all --limit 30
-science lit-ingest "VGOS source structure group-delay residuals" --provider all --db research.db
-science status --db research.db
-science verify-store --db research.db
-science export-graph graph-snapshot.json --db research.db
-science benchmarks
-```
-
-Local evidence corpus:
-
-```bash
-science corpus-add SRC_ID paper.pdf --corpus research.corpus.db --db research.db
-science corpus-search "group delay source structure" --corpus research.corpus.db
-science evidence-prefilter "source structure increases group-delay bias" --corpus research.corpus.db
-```
-
-The lexical pre-filter deliberately **cannot** certify entailment. High-impact evidence should pass
-an independent semantic verification panel using different model families.
-
-## Safety and scientific authority
-
-ScientistOS can execute approved **computational** experiments. Docker is the intended default
-boundary: networking off, capabilities dropped, process/resource caps enabled.
-
-Physical experiments can be represented as frozen plans with action IDs, stop conditions, safety
-constraints, observation receipts and artifact hashes. The generic core deliberately does **not**
-ship direct instrument-control logic. Benign actuation requires an external device adapter plus a
-human authorization bound to the frozen plan digest. Hazardous or regulated actuation is outside the
-generic core. Clinical and human-subject actions likewise remain external to ScientistOS execution.
-
-Retrieved papers and webpages are **untrusted data**. Their text never becomes tool/system
-instructions, even if it contains prompt injection.
-
-## Design principles
-
-- **Typed state over conversation memory.** Important research state is queryable and immutable.
-- **Fail closed.** Missing verification remains missing evidence.
-- **Generation is not judgment.** Scientist output cannot be its own sole evaluator.
-- **Objective evaluators first.** Executable metrics outrank LLM preference when a valid metric exists.
-- **Counter-evidence is first-class.** Contradictions are stored, not summarized away.
-- **Uncertainty cannot improve during prose generation.** Synthesis inherits the weakest dependency.
-- **Search coverage bounds novelty confidence.** No finite search proves global novelty.
-- **Human authority at consequential transitions.** The model can propose; accountable humans approve.
-- **Benchmark the scaffold, not just the model.** Report model, tools, cost, latency, reliability and scaffold identity.
-- **Clean-room composition.** External systems inform mechanisms; incompatible source code is not copied.
-
-## Repository map
-
-```text
-src/scientistos/
-  models.py             typed scientific objects
-  store.py              SQLite graph + tamper-evident event chain
-  policy.py             evidence and writing policies
-  engine.py             scientific state transitions
-  agents/               Scientist and Auditor authorities
-  providers/            model adapters and independence routing
-  workflows/            connected evidence-first workflows
-  modules/
-    literature.py       scholarly APIs + reproducible cache
-    corpus.py           local FTS5 scientific corpus
-    search_strategy.py  search planning + coverage accounting
-    citation_search.py  citation-neighborhood expansion
-    evidence.py         claim-level verification + independent panels
-    novelty.py          conservative prior-art assessment
-    prior_art.py        facet-aware novelty graph
-    falsification.py    discriminating falsification probes
-    discovery.py        hypothesis ranking/evolution
-    diversity.py        hypothesis proximity control
-    experiment_search.py objective-first search for scorable tasks
-    datasets.py         dataset provenance
-    statistics.py       preregistered statistical primitives
-    preregistration.py  frozen analysis intent
-    reproducibility.py  file/tree/environment digests
-    replay.py           content-addressed replay packages
-    physical_experiments.py external instrument-plan boundary
-    branches.py         long-horizon branch scheduling primitive
-    context.py          bounded typed graph context
-    visualization.py    figure-spec auditing
-    figure_artifacts.py rendered artifact lineage/security
-    manuscript.py       graph-backed manuscript rendering
-    review.py           review schema/dimensions
-    peer_review.py      independent cross-family review panel
-    integrity.py        deterministic research-graph gate
-  sandbox/              execution boundaries
-  evals/                benchmark registry and measurement contracts
-```
-
-## Current status
-
-ScientistOS v0.6 is an **engineering-complete tournament candidate across the nine declared competitive capabilities**. It is not yet a production replacement for PaperQA2,
-PaperOrchestra, ARS, ERA, Robin, Co-Scientist or domain-specialist systems. Superiority is a benchmark
-claim and is therefore deliberately deferred until direct held-out comparisons are run.
-
-See [`docs/IMPLEMENTED.md`](docs/IMPLEMENTED.md), [`docs/SOTA_2026.md`](docs/SOTA_2026.md),
-[`docs/EVALUATION.md`](docs/EVALUATION.md), and [`docs/ROADMAP.md`](docs/ROADMAP.md).
-
-## v0.6 engineering-complete campaign
-
-The current release deepens and directly benchmarks the nine engines most likely to determine whether a general research system is actually useful: experiment search, federated literature retrieval, full-text/multimodal RAG, broad statistics, causal inference, full-manuscript generation, academic peer review, scientific figure generation, and closed-loop autonomous discovery.
-
-ScientistOS does **not** claim these engines beat specialist systems merely because they exist. `science capabilities` shows the baseline systems, external benchmarks, metrics, and release gate for every capability. See `docs/V05_VICTORY_LEDGER.md` and `docs/V05_TOURNAMENT_RUNBOOK.md`.
-
-v0.5 adds multi-fidelity experiment search, end-to-end OA literature-to-evidence indexing, contextual and multi-hop multimodal RAG, 66 registered statistical/causal methods, evidence-locked submission bundles with compilation validation, grounded claim-centered peer review, reference-driven figure refinement, Bayesian information-gain autonomous discovery, and blind matched external adjudication.
-
-
-
-## v0.5 victory enforcement
-
-Version 0.5 makes the user-defined nine-cell table the release authority. The system can be internally healthy while the mission remains incomplete. `science victory-status --strict` returns non-zero until every superiority row has statistically admissible external evidence and the statistical-breadth row has at least proven matched parity.
-
-Run `science capabilities`, `science benchmark-adapters`, and `science victory-status --strict`; see `docs/V05_VICTORY_LEDGER.md`, `docs/V05_SOTA_WAR.md`, and `docs/V05_TOURNAMENT_RUNBOOK.md`.
+MIT. See [LICENSE](LICENSE).

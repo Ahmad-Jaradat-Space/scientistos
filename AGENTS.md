@@ -21,13 +21,15 @@ evidence-ladder contract failures as readable errors instead of stack traces.
 
 - Claude Code loads them from `.mcp.json`.
 - Codex loads them from `[mcp_servers.scientistos]` in `~/.codex/config.toml`.
-- Any other client: run `.venv/bin/science-mcp`, a stdio JSON-RPC MCP server.
+- Any other client: run `science-mcp`, a stdio JSON-RPC MCP server.
 
 Use the `science` CLI for literature search, corpus indexing and reporting.
 
 Three skills cover this work and activate on their own: `research-graph`, `evidence-first-claims`
-and `research-integrity-gate`. Claude Code reads them from `.claude/skills/`. For Codex, run
-`sh scripts/install-skills.sh` once to link them into `~/.codex/skills`.
+and `research-integrity-gate`. They live in `skills/` at the repo root. `.claude/skills/` and
+`.agents/skills/` are symlinked views of that one copy, so Claude Code and Codex both discover
+them inside this repo with no install step. To use them on other projects, install the Claude
+Code plugin (see README) or run `sh scripts/install-skills.sh` for Codex.
 
 Two deterministic gates run `science integrity`: a Claude Code `Stop` hook, and a git
 `pre-commit` hook installed by `sh scripts/install-git-hooks.sh`. Neither may be weakened to

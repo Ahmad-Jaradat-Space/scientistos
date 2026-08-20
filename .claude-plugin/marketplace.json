@@ -1,0 +1,20 @@
+{
+  "name": "scientistos",
+  "owner": {
+    "name": "Ahmad Jaradat",
+    "url": "https://github.com/Ahmad-Jaradat-Space"
+  },
+  "metadata": {
+    "description": "Evidence-first research tooling for coding agents",
+    "version": "0.6.0"
+  },
+  "plugins": [
+    {
+      "name": "scientistos",
+      "source": "./",
+      "description": "Three skills that keep research claims tied to a verifiable evidence graph: research-graph, evidence-first-claims, research-integrity-gate",
+      "category": "research",
+      "tags": ["research", "science", "evidence", "reproducibility", "literature-review"]
+    }
+  ]
+}

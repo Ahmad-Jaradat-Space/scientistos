@@ -16,6 +16,12 @@ The CLI has no command for evidence or claims. Use the MCP tools `add_source`, `
 contract failures as readable errors. The Python API below is the fallback when the tools are
 unavailable or you need something they do not expose.
 
+Run the Python API with the interpreter that has `scientistos` installed, which is the project
+venv (`.venv/bin/python`). A system `python3` will not have it importable.
+`ResearchEngine(Path("research.db"))`
+resolves relative to the current directory, so `cd` into the project that owns the graph, or
+pass an absolute path. Do not create a new graph in whatever directory you happen to be in.
+
 ## The evidence ladder
 
 Enforced in `ResearchEngine._validate_claim_evidence` (`src/scientistos/engine.py:191`):

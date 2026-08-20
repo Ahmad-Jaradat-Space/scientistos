@@ -16,8 +16,14 @@ to nodes in `research.db`, or it does not count yet.
 `evidence_prefilter` all exist as typed tools, and they validate arguments for you. Use the CLI
 below for literature search, corpus indexing and anything the tools do not cover.
 
-Binary: `.venv/bin/science`. Do not assume `science` is on PATH.
-Default graph: `research.db`. Default corpus: `research.corpus.db`. Override with `--db` / `--corpus`.
+Binary: `science`. It is on PATH when the project venv is active, and at `.venv/bin/science`
+when it is not. If neither resolves, the install is broken. Say so rather than guessing at a path.
+
+**The graph is always resolved relative to the current directory.** Default graph `research.db`,
+default corpus `research.corpus.db`, for the CLI and the MCP tools alike. So `cd` into the
+project that owns the graph before you work, or pass `--db` / `--corpus` with an explicit path.
+Never create a new `research.db` in a directory just because one was not found there. If the
+expected graph is missing, stop and ask which project this belongs to.
 
 ## When to reach for this
 
@@ -47,12 +53,12 @@ locators and excerpts you needed to record.
 ## The normal loop
 
 ```bash
-.venv/bin/science init "Does aerosol loading bias VLBI group delay?"
-.venv/bin/science query-plan "Does aerosol loading bias VLBI group delay?"
-.venv/bin/science lit-ingest "aerosol loading VLBI group delay" --provider all --limit 25
-.venv/bin/science status                     # note the src_ ids that were created
-.venv/bin/science corpus-add src_<id> papers/smith2024.pdf
-.venv/bin/science corpus-search "wet delay aerosol correction"
+science init "Does aerosol loading bias VLBI group delay?"
+science query-plan "Does aerosol loading bias VLBI group delay?"
+science lit-ingest "aerosol loading VLBI group delay" --provider all --limit 25
+science status                     # note the src_ ids that were created
+science corpus-add src_<id> papers/smith2024.pdf
+science corpus-search "wet delay aerosol correction"
 ```
 
 Then record evidence and claims. The CLI cannot do that part. Use the Python API and the

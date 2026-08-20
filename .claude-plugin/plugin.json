@@ -1,0 +1,13 @@
+{
+  "name": "scientistos",
+  "description": "Evidence-first research skills: keep scientific claims tied to a verifiable graph instead of chat history",
+  "version": "0.6.0",
+  "author": {
+    "name": "Ahmad Jaradat",
+    "url": "https://github.com/Ahmad-Jaradat-Space"
+  },
+  "homepage": "https://github.com/Ahmad-Jaradat-Space/scientistos",
+  "repository": "https://github.com/Ahmad-Jaradat-Space/scientistos",
+  "license": "MIT",
+  "keywords": ["research", "science", "evidence", "reproducibility", "literature-review", "provenance"]
+}

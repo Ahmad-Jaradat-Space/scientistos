@@ -13,9 +13,9 @@ non-zero on failure and are wired into a `Stop` hook, so a session cannot quietl
 broken graph.
 
 ```bash
-.venv/bin/science integrity        # audits claims, evidence, figures, run manifests
-.venv/bin/science verify-store     # verifies the hash-chained event log
-.venv/bin/science verify-replay <package.zip>
+science integrity        # audits claims, evidence, figures, run manifests
+science verify-store     # verifies the hash-chained event log
+science verify-replay <package.zip>
 ```
 
 Two gates run the same check:
@@ -57,9 +57,9 @@ Severities are `blocking` and `warning`. Only blocking findings fail the command
 ## Diagnosing
 
 ```bash
-.venv/bin/science integrity                  # the findings table plus the graph digest
-.venv/bin/science impact <node_id>            # what else breaks if you change this node
-.venv/bin/science dump                        # full node payloads as JSON
+science integrity                  # the findings table plus the graph digest
+science impact <node_id>            # what else breaks if you change this node
+science dump                        # full node payloads as JSON
 ```
 
 Use `impact` before you change or demote anything. A claim rarely stands alone, and demoting
