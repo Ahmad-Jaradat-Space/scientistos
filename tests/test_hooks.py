@@ -33,14 +33,14 @@ def bash(command: str) -> dict:
 BLOCKED = [
     "sqlite3 research.db 'select * from nodes'",
     "sqlite3 ./research.db .dump",
-    '.venv/bin/python -c "import sqlite3; sqlite3.connect(\'research.db\')"',
+    ".venv/bin/python -c \"import sqlite3; sqlite3.connect('research.db')\"",
     "sqlite3 /tmp/other.db 'update nodes set payload=1'",
 ]
 
 ALLOWED = [
     ".venv/bin/science status",
     ".venv/bin/science integrity --db research.db",
-    '.venv/bin/python -c "from scientistos.engine import ResearchEngine; ResearchEngine(\'research.db\')"',
+    ".venv/bin/python -c \"from scientistos.engine import ResearchEngine; ResearchEngine('research.db')\"",
     "sqlite3 research.corpus.db 'select 1'",  # the corpus holds no claims or provenance
     "sqlite3 --version",
     "ls *.db",
@@ -61,7 +61,10 @@ def test_supported_routes_are_not_blocked(command):
 
 
 def test_guard_ignores_other_tools():
-    assert run(GUARD, {"tool_name": "Read", "tool_input": {"file_path": "research.db"}}).returncode == 0
+    assert (
+        run(GUARD, {"tool_name": "Read", "tool_input": {"file_path": "research.db"}}).returncode
+        == 0
+    )
 
 
 def test_guard_survives_malformed_input():
@@ -92,5 +95,9 @@ def test_logger_records_skill_and_mcp_use(tmp_path):
 
 
 def test_logger_ignores_unrelated_tools(tmp_path):
-    run(LOGGER, {"tool_name": "Bash", "tool_input": {"command": "ls"}, "cwd": str(tmp_path)}, cwd=tmp_path)
+    run(
+        LOGGER,
+        {"tool_name": "Bash", "tool_input": {"command": "ls"}, "cwd": str(tmp_path)},
+        cwd=tmp_path,
+    )
     assert not (tmp_path / ".claude" / "research-tool-use.log").exists()
